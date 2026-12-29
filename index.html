@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -11,7 +12,7 @@
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--cream);font-family:Arial,sans-serif}
 a{color:inherit;text-decoration:none}
-button,input,textarea{font:inherit}
+button,input,textarea,select{font:inherit}
 header{padding:22px max(20px,calc((100% - 1150px)/2));background:linear-gradient(120deg,#21130c,#57351e)}
 nav{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}
 .logo{font-size:25px;font-weight:900;letter-spacing:4px;color:var(--gold)}
@@ -40,8 +41,6 @@ h2{font-size:32px;margin:0 0 20px}
 .item:last-child{border:0}
 .item button{border:0;border-radius:8px;background:#dfc59c;padding:6px 11px;cursor:pointer;font-weight:bold}
 .price{font-weight:bold;white-space:nowrap}
-.gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.gallery img{width:100%;height:190px;object-fit:cover;border-radius:16px}
 .promo{background:linear-gradient(120deg,#51301a,#24160f);border:1px solid #80552f;padding:25px;border-radius:20px}
 .reviews{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
 .review{background:var(--panel);padding:18px;border-radius:15px}
@@ -53,21 +52,29 @@ footer{text-align:center;padding:35px;background:#100b08;color:var(--muted);line
 .modal-box{background:#241912;padding:22px;border-radius:20px;width:min(480px,100%);max-height:90vh;overflow:auto}
 .cart-row{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #57402c}
 .cart-row button{background:#d8ad70;border:0;border-radius:6px;padding:5px 9px}
-@media(max-width:700px){.hero{grid-template-columns:1fr;padding:45px 0}.hero-image{height:210px}.info,.features{grid-template-columns:1fr}.menu{grid-template-columns:1fr}.gallery{grid-template-columns:repeat(2,1fr)}.reviews{grid-template-columns:1fr}nav a{margin-left:5px;font-size:12px}}
+@media(max-width:700px){
+.hero{grid-template-columns:1fr;padding:45px 0}
+.hero-image{height:210px}
+.info,.features{grid-template-columns:1fr}
+.menu{grid-template-columns:1fr}
+.reviews{grid-template-columns:1fr}
+nav a{margin-left:5px;font-size:12px}
+}
 </style>
 </head>
 <body>
+
 <header>
 <nav>
 <div class="logo">NUMBER ONE</div>
 <div>
 <a href="#menu">Меню</a>
 <a href="#promos">Акции</a>
-<a href="#gallery">Галерея</a>
 <a href="#reviews">Отзывы</a>
 <a href="#contacts">Контакты</a>
 </div>
 </nav>
+
 <div class="hero">
 <div>
 <h1>NUMBER<br>ONE</h1>
@@ -80,6 +87,7 @@ footer{text-align:center;padding:35px;background:#100b08;color:var(--muted);line
 </header>
 
 <main>
+
 <section class="section">
 <div class="info">
 <div class="card"><b>☕ Режим кафе</b><p class="muted">Ежедневно 10:00–00:00</p></div>
@@ -102,18 +110,6 @@ footer{text-align:center;padding:35px;background:#100b08;color:var(--muted);line
 <input class="search" id="search" placeholder="🔎 Найти блюдо или напиток">
 <div class="tabs" id="tabs"></div>
 <div class="menu" id="menuGrid"></div>
-</section>
-
-<section class="section" id="gallery">
-<h2>Атмосфера NUMBER ONE</h2>
-<div class="gallery">
-<img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=600" alt="Интерьер кафе">
-<img src="https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=600" alt="Кофе">
-<img src="https://images.unsplash.com/photo-1513104890138-7c749659a591?w=600" alt="Пицца">
-<img src="https://images.unsplash.com/photo-1579871494447-9811cf80d66c?w=600" alt="Роллы">
-<img src="https://images.unsplash.com/photo-1551024506-0bccd828d307?w=600" alt="Десерт">
-<img src="https://images.unsplash.com/photo-1544145945-f90425340c7e?w=600" alt="Напиток">
-</div>
 </section>
 
 <section class="section" id="reviews">
@@ -144,9 +140,14 @@ footer{text-align:center;padding:35px;background:#100b08;color:var(--muted);line
 <a class="btn" href="https://wa.me/79882020887">Написать в WhatsApp</a>
 </div>
 </section>
+
 </main>
 
-<div class="cartbar" id="cartbar" onclick="openCart()"><span id="cartLabel">Корзина</span><span id="cartTotal">0 ₽</span></div>
+<div class="cartbar" id="cartbar" onclick="openCart()">
+<span id="cartLabel">Корзина</span>
+<span id="cartTotal">0 ₽</span>
+</div>
+
 <div class="modal" id="modal" onclick="if(event.target===this)closeCart()">
 <div class="modal-box">
 <h2>Ваша корзина</h2>
@@ -196,61 +197,133 @@ const groups=[
 ["Стейки и гриль",["Сёмга|900","Ти-бон|1000","Томагавк|1200","Скумбрия на углях|350","Форель на углях|700","Курица на углях|850","Люля на углях|450","Ассорти №1|3900"]],
 ["Соусы",["Тар-тар|80","Аджика|60","Майонез|60","Цезарь|60","Сметана|60"]]
 ];
+
 let cart=[];
 let active="Все";
+
 const tabs=document.getElementById("tabs");
 const grid=document.getElementById("menuGrid");
 const search=document.getElementById("search");
 const money=n=>n.toLocaleString("ru-RU")+" ₽";
+
 ["Все",...groups.map(g=>g[0])].forEach(name=>{
 let b=document.createElement("button");
 b.className="tab"+(name==="Все"?" active":"");
 b.textContent=name;
-b.onclick=()=>{active=name;document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x.textContent===name));render()};
+b.onclick=()=>{
+active=name;
+document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x.textContent===name));
+render();
+};
 tabs.append(b);
 });
+
 function render(){
 grid.innerHTML="";
 const q=search.value.toLowerCase();
-groups.filter(g=>(active==="Все"||g[0]===active)&&(!q||g[0].toLowerCase().includes(q)||g[1].some(x=>x.split("|")[0].toLowerCase().includes(q)))).forEach(g=>{
-let box=document.createElement("div");box.className="category";
-let h=document.createElement("h3");h.textContent=g[0];box.append(h);
+
+groups.filter(g=>
+(active==="Все"||g[0]===active)&&
+(!q||g[0].toLowerCase().includes(q)||g[1].some(x=>x.split("|")[0].toLowerCase().includes(q)))
+).forEach(g=>{
+let box=document.createElement("div");
+box.className="category";
+
+let h=document.createElement("h3");
+h.textContent=g[0];
+box.append(h);
+
 g[1].forEach(raw=>{
 let [name,p]=raw.split("|");
+
 if(q&&!name.toLowerCase().includes(q)&&!g[0].toLowerCase().includes(q))return;
-let row=document.createElement("div");row.className="item";
-let label=document.createElement("span");label.textContent=name;
-let right=document.createElement("span");right.className="price";
+
+let row=document.createElement("div");
+row.className="item";
+
+let label=document.createElement("span");
+label.textContent=name;
+
+let right=document.createElement("span");
+right.className="price";
 right.textContent=p+" ₽ ";
-let btn=document.createElement("button");btn.textContent="+";
+
+let btn=document.createElement("button");
+btn.textContent="+";
 btn.onclick=()=>add(name,Number(p));
-right.append(btn);row.append(label,right);box.append(row);
+
+right.append(btn);
+row.append(label,right);
+box.append(row);
 });
+
 grid.append(box);
 });
 }
-function add(name,price){let x=cart.find(x=>x.name===name);if(x)x.qty++;else cart.push({name,price,qty:1});update()}
+
+function add(name,price){
+let x=cart.find(x=>x.name===name);
+if(x)x.qty++;
+else cart.push({name,price,qty:1});
+update();
+}
+
 function update(){
 let count=cart.reduce((s,x)=>s+x.qty,0);
 let total=cart.reduce((s,x)=>s+x.qty*x.price,0);
+
 document.getElementById("cartbar").style.display=count?"flex":"none";
 document.getElementById("cartLabel").textContent="Корзина · "+count+" шт.";
 document.getElementById("cartTotal").textContent=money(total);
-let box=document.getElementById("cartItems");box.innerHTML="";
+
+let box=document.getElementById("cartItems");
+box.innerHTML="";
+
 cart.forEach(x=>{
-let row=document.createElement("div");row.className="cart-row";
-row.innerHTML="<span>"+x.name+" × "+x.qty+"</span><span>"+money(x.price*x.qty)+"</span>";
-let minus=document.createElement("button");minus.textContent="−";minus.onclick=()=>{x.qty--;if(x.qty<=0)cart=cart.filter(y=>y!==x);update()};
-let plus=document.createElement("button");plus.textContent="+";plus.onclick=()=>{x.qty++;update()};
-row.append(minus,plus);box.append(row);
+let row=document.createElement("div");
+row.className="cart-row";
+
+let label=document.createElement("span");
+label.textContent=x.name+" × "+x.qty;
+
+let price=document.createElement("span");
+price.textContent=money(x.price*x.qty);
+
+let minus=document.createElement("button");
+minus.textContent="−";
+minus.onclick=()=>{
+x.qty--;
+if(x.qty<=0)cart=cart.filter(y=>y!==x);
+update();
+};
+
+let plus=document.createElement("button");
+plus.textContent="+";
+plus.onclick=()=>{
+x.qty++;
+update();
+};
+
+row.append(label,price,minus,plus);
+box.append(row);
 });
+
 document.getElementById("sum").textContent="Итого: "+money(total);
 }
-function openCart(){document.getElementById("modal").style.display="flex"}
-function closeCart(){document.getElementById("modal").style.display="none"}
+
+function openCart(){
+document.getElementById("modal").style.display="flex";
+}
+
+function closeCart(){
+document.getElementById("modal").style.display="none";
+}
+
 function sendOrder(){
 if(!cart.length)return alert("Корзина пуста");
+
 let total=cart.reduce((s,x)=>s+x.qty*x.price,0);
+
 let msg="Здравствуйте! Заказ NUMBER ONE\n"+
 "Имя: "+document.getElementById("customer").value+"\n"+
 "Телефон: "+document.getElementById("phone").value+"\n"+
@@ -258,27 +331,55 @@ let msg="Здравствуйте! Заказ NUMBER ONE\n"+
 cart.map(x=>x.name+" × "+x.qty+" = "+money(x.price*x.qty)).join("\n")+
 "\n\nИтого: "+money(total)+"\n"+
 "Комментарий: "+document.getElementById("comment").value;
+
 window.open("https://wa.me/79882020887?text="+encodeURIComponent(msg),"_blank");
 }
+
 search.addEventListener("input",render);
+
 function addReview(){
 let name=document.getElementById("reviewName").value.trim();
 let body=document.getElementById("reviewText").value.trim();
 let stars=document.getElementById("reviewStars").value;
+
 if(!name||!body)return alert("Заполните имя и отзыв");
+
 let reviews=JSON.parse(localStorage.getItem("numberOneReviews")||"[]");
 reviews.unshift({name,body,stars});
+
 localStorage.setItem("numberOneReviews",JSON.stringify(reviews));
+
 document.getElementById("reviewName").value="";
 document.getElementById("reviewText").value="";
+
 showReviews();
 }
+
 function showReviews(){
 let reviews=JSON.parse(localStorage.getItem("numberOneReviews")||"[]");
-document.getElementById("reviewsList").innerHTML=reviews.map(r=>`<div class="review"><strong>${escapeHTML(r.name)}</strong><p style="color:#d8ad70">${"★".repeat(Number(r.stars))}</p><p>${escapeHTML(r.body)}</p></div>`).join("");
+
+document.getElementById("reviewsList").innerHTML=reviews.map(r=>
+`<div class="review">
+<strong>${escapeHTML(r.name)}</strong>
+<p style="color:#d8ad70">${"★".repeat(Number(r.stars))}</p>
+<p>${escapeHTML(r.body)}</p>
+</div>`
+).join("");
 }
-function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-render();showReviews();update();
+
+function escapeHTML(s){
+return String(s).replace(/[&<>"']/g,c=>({
+"&":"&amp;",
+"<":"&lt;",
+">":"&gt;",
+'"':"&quot;",
+"'":"&#39;"
+}[c]));
+}
+
+render();
+showReviews();
+update();
 </script>
 </body>
 </html>
