@@ -4,12 +4,77 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f4efe5">
-<meta name="description" content="NUMBER ONE — кафе и доставка в Коркмаскале. Пицца, роллы, бургеры, кофе и любимые блюда.">
-<title>NUMBER ONE — Кафе и доставка</title>
 
+<!-- SEO: основные настройки -->
+<title>NUMBER ONE — кафе и доставка в Коркмаскале</title>
+<meta name="description" content="NUMBER ONE — кафе в Коркмаскале. Пицца, роллы, бургеры, кофе, десерты и другие блюда. Заказывайте любимые блюда с доставкой.">
+<meta name="keywords" content="NUMBER ONE, кафе Коркмаскала, доставка еды Коркмаскала, пицца Коркмаскала, роллы Коркмаскала, бургеры, кофе, ресторан">
+<meta name="author" content="NUMBER ONE">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="googlebot" content="index, follow">
+<meta name="yandex" content="index, follow">
+<meta name="format-detection" content="telephone=yes">
+
+<!-- География -->
+<meta name="geo.region" content="RU-DA">
+<meta name="geo.placename" content="Коркмаскала">
+
+<!-- Canonical -->
+<link rel="canonical" href="https://dag6767.github.io/number-one-cafe/">
+
+<!-- Open Graph -->
+<meta property="og:type" content="restaurant">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:site_name" content="NUMBER ONE">
+<meta property="og:title" content="NUMBER ONE — кафе и доставка в Коркмаскале">
+<meta property="og:description" content="Пицца, роллы, бургеры, кофе и десерты. Выбирайте любимые блюда и заказывайте доставку в NUMBER ONE.">
+<meta property="og:url" content="https://dag6767.github.io/number-one-cafe/">
+<meta property="og:image" content="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=1200&auto=format&fit=crop">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+
+<!-- Twitter -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="NUMBER ONE — кафе и доставка">
+<meta name="twitter:description" content="Кафе и доставка в Коркмаскале. Пицца, роллы, бургеры, кофе и десерты.">
+<meta name="twitter:image" content="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=1200&auto=format&fit=crop">
+
+<!-- Подключение шрифтов -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+
+<!-- Структурированные данные для поисковых систем -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Restaurant",
+  "name": "NUMBER ONE",
+  "description": "Кафе и доставка еды в Коркмаскале. Пицца, роллы, бургеры, кофе, десерты и другие блюда.",
+  "telephone": "+7-988-202-08-87",
+  "url": "https://dag6767.github.io/number-one-cafe/",
+  "image": "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=1200&auto=format&fit=crop",
+  "servesCuisine": [
+    "Пицца",
+    "Роллы",
+    "Фаст-фуд",
+    "Кофе",
+    "Десерты"
+  ],
+  "address": {
+    "@type": "PostalAddress",
+    "addressLocality": "Коркмаскала",
+    "addressRegion": "Республика Дагестан",
+    "addressCountry": "RU"
+  },
+  "openingHours": "Mo-Su 10:00-24:00",
+  "priceRange": "₽₽"
+}
+</script>
+
+<!-- После подтверждения сайта в Яндекс Вебмастере вставь сюда свой код:
+<meta name="yandex-verification" content="ТВОЙ_КОД">
+-->
 
 <style>
 :root{
@@ -975,7 +1040,7 @@ footer b{
       <h2>Наше меню</h2>
     </div>
   </div>
-  <input class="search" id="search" placeholder="⌕  Найти блюдо или напиток">
+  <input class="search" id="search" placeholder="⌕  Найти блюдо или напиток" aria-label="Поиск по меню">
   <div class="tabs" id="tabs"></div>
   <div class="menu" id="menuGrid"></div>
 </section>
@@ -986,7 +1051,7 @@ footer b{
   <p class="muted">Поделитесь впечатлениями о посещении NUMBER ONE.</p>
   <div class="card">
     <input id="reviewName" maxlength="30" placeholder="Ваше имя">
-    <select id="reviewStars">
+    <select id="reviewStars" aria-label="Оценка">
       <option value="5">★★★★★ Отлично</option>
       <option value="4">★★★★☆ Хорошо</option>
       <option value="3">★★★☆☆ Нормально</option>
@@ -1023,9 +1088,9 @@ footer b{
     <h2>Ваша корзина</h2>
     <div id="cartItems"></div>
     <h3 id="sum">Итого: 0 ₽</h3>
-    <input id="customer" placeholder="Ваше имя">
-    <input id="phone" placeholder="Ваш телефон" type="tel">
-    <input id="address" placeholder="Адрес доставки">
+    <input id="customer" placeholder="Ваше имя" autocomplete="name">
+    <input id="phone" placeholder="Ваш телефон" type="tel" autocomplete="tel">
+    <input id="address" placeholder="Адрес доставки" autocomplete="street-address">
     <textarea id="comment" placeholder="Комментарий к заказу"></textarea>
     <button class="btn" onclick="sendOrder()">Отправить заказ в WhatsApp</button>
     <button class="btn dark" onclick="closeCart()">Закрыть</button>
@@ -1039,6 +1104,7 @@ footer b{
     <a href="#menu">Меню</a>
     <a href="#reviews">Отзывы</a>
     <a href="https://wa.me/79882020887">WhatsApp</a>
+    <a href="tel:89882020887">Позвонить</a>
   </div>
   <br>© NUMBER ONE
 </footer>
@@ -1108,6 +1174,7 @@ const money=n=>n.toLocaleString("ru-RU")+" ₽";
 ["Все",...groups.map(g=>g[0])].forEach(name=>{
   const b=document.createElement("button");
   b.className="tab"+(name==="Все"?" active":"");
+  b.type="button";
   b.textContent=name;
   b.onclick=()=>{
     active=name;
@@ -1203,6 +1270,7 @@ function update(){
     price.textContent=money(x.price*x.qty);
 
     const minus=document.createElement("button");
+    minus.type="button";
     minus.textContent="−";
     minus.setAttribute("aria-label","Уменьшить количество");
     minus.onclick=()=>{
@@ -1212,6 +1280,7 @@ function update(){
     };
 
     const plus=document.createElement("button");
+    plus.type="button";
     plus.textContent="+";
     plus.setAttribute("aria-label","Увеличить количество");
     plus.onclick=()=>{x.qty++;update();};
@@ -1227,6 +1296,7 @@ function openCart(){
   document.getElementById("modal").style.display="flex";
   document.body.style.overflow="hidden";
 }
+
 function closeCart(){
   document.getElementById("modal").style.display="none";
   document.body.style.overflow="";
