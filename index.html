@@ -12,8 +12,10 @@
 <meta property="og:title" content="NUMBER ONE — кафе и доставка">
 <meta property="og:description" content="Выбирайте любимые блюда и заказывайте доставку.">
 <meta property="og:image" content="https://dag6767.github.io/number-one-cafe/number-one-cafe-og.jpg">
+<meta property="og:type" content="website">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://images.unsplash.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
 
 <style>
@@ -89,6 +91,7 @@ nav a:hover{color:var(--gold)}
 .btn:hover{background:var(--gold-light);transform:translateY(-2px)}
 .btn.outline{background:transparent;color:var(--gold-light)}
 .btn.outline:hover{background:var(--gold);color:white}
+.btn:disabled{opacity:.6;cursor:not-allowed;transform:none}
 .hero-image{
   height:390px;border-radius:var(--radius);
   background:linear-gradient(180deg,#0000,#0007),url('https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=1200&auto=format&fit=crop') center/cover;
@@ -241,6 +244,7 @@ footer b{font-size:23px;letter-spacing:4px;color:var(--text)}
   color:white;border:0;border-radius:8px;padding:6px 10px;
 }
 .cart-total{color:var(--gold-light)}
+.cart-category{font-size:11px;color:var(--muted)}
 @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 
 @media(max-width:900px){
@@ -333,7 +337,7 @@ footer b{font-size:23px;letter-spacing:4px;color:var(--text)}
   <div class="section-head">
     <div class="eyebrow">Выбирай своё</div>
     <h2>Наше меню</h2>
-    <p class="section-description">Теперь у каждого блюда есть мини-фотография. Выбирай, добавляй в корзину и заказывай.</p>
+    <p class="section-description">Выбирай блюда, добавляй в корзину и заказывай доставку.</p>
   </div>
   <input class="search" id="search" placeholder="⌕  Найти блюдо или напиток" aria-label="Поиск по меню">
   <div class="tabs" id="tabs"></div>
@@ -386,7 +390,7 @@ footer b{font-size:23px;letter-spacing:4px;color:var(--text)}
     <input id="phone" placeholder="Ваш телефон" type="tel" autocomplete="tel">
     <input id="address" placeholder="Адрес доставки" autocomplete="street-address">
     <textarea id="comment" placeholder="Комментарий к заказу"></textarea>
-    <button class="btn" onclick="sendOrder()">Отправить заказ в WhatsApp</button>
+    <button class="btn" id="sendOrderButton" onclick="sendOrder()">Отправить заказ в WhatsApp</button>
     <button class="btn outline" onclick="closeCart()">Закрыть</button>
   </div>
 </div>
@@ -395,7 +399,8 @@ footer b{font-size:23px;letter-spacing:4px;color:var(--text)}
   <b>NUMBER <span>ONE</span></b><br>
   Коркмаскала · Кафе и доставка
   <div class="footer-links">
-    <a href="#menu">Меню</a><a href="#reviews">Отзывы</a>
+    <a href="#menu">Меню</a>
+    <a href="#reviews">Отзывы</a>
     <a href="https://wa.me/79882020887">WhatsApp</a>
     <a href="tel:89882020887">Позвонить</a>
   </div>
@@ -404,6 +409,7 @@ footer b{font-size:23px;letter-spacing:4px;color:var(--text)}
 
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+
 <script>
 const firebaseConfig = {
   apiKey:"AIzaSyAO6yLmqmWE3q5sBWPhvIncIqbTLZbLA-s",
@@ -415,11 +421,16 @@ const firebaseConfig = {
   measurementId:"G-860SKEHB23"
 };
 
-let db=null,firebaseReady=false;
+let db=null;
+let firebaseReady=false;
+
 try{
   if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);
-  db=firebase.firestore();firebaseReady=true;
-}catch(error){console.error("Firebase error:",error)}
+  db=firebase.firestore();
+  firebaseReady=true;
+}catch(error){
+  console.error("Firebase error:",error);
+}
 
 const groups=[
 ["Кофе",["Эспрессо|150","Американо|150","Флэт уайт|230","Капучино|200","Латте|240","Латте сгущённая карамель|270","Гляссе|230"]],
@@ -450,32 +461,72 @@ const groups=[
 ["Соусы",["Тар-тар|80","Аджика|60","Майонез|60","Цезарь|60","Сметана|60"]]
 ];
 
-let cart=[],active="Все";
+/* Фотографии для категорий */
+const photoSets={
+"Кофе":["photo-1509042239860-f550ce710b93","photo-1511920170033-f8396924c348"],
+"Раф":["photo-1511920170033-f8396924c348","photo-1509042239860-f550ce710b93"],
+"Холодный кофе":["photo-1544145945-f90425340c7e","photo-1600271886742-f049cd451bba"],
+"Дополнительно к кофе":["photo-1509042239860-f550ce710b93"],
+"Для сладкоежек":["photo-1488477181946-6428a0291777","photo-1578985545062-69928b1d9587"],
+"Фреши":["photo-1600271886742-f049cd451bba"],
+"Смузи":["photo-1544145945-f90425340c7e"],
+"Соки и напитки":["photo-1544145945-f90425340c7e"],
+"Мороженое":["photo-1501446529957-6226bd447c46","photo-1563805042-7684c019e1cb"],
+"Лимонады":["photo-1544145945-f90425340c7e"],
+"Коктейли":["photo-1572490122747-3968b75cc699","photo-1544145945-f90425340c7e"],
+"Авторские чаи":["photo-1544787219-7f47ccb76574"],
+"Чай классика":["photo-1544787219-7f47ccb76574"],
+"Добавки к чаю":["photo-1544787219-7f47ccb76574"],
+"Десерты":["photo-1488477181946-6428a0291777","photo-1578985545062-69928b1d9587"],
+"Горячие роллы":["photo-1579871494447-9811cf80d66c"],
+"Холодные роллы":["photo-1579871494447-9811cf80d66c"],
+"Фаст-фуд":["photo-1568901346375-23c9450c58de","photo-1550547660-d9450f859349"],
+"Пасты":["photo-1473093295043-cdd812d0e601"],
+"Пиццы":["photo-1565299624946-b28f40a0ae38","photo-1571407970349-bc81e7e96d47"],
+"Салаты":["photo-1490645935967-10de6ba17061","photo-1512621776951-a57141f2eefd"],
+"Супы":["photo-1547592180-85f173990554"],
+"Гарниры":["photo-1512621776951-a57141f2eefd"],
+"Горячие блюда":["photo-1544025162-d76694265947"],
+"Стейки и гриль":["photo-1544025162-d76694265947"],
+"Соусы":["photo-1472476443507-c7a5948772fc"]
+};
+
+let cart=[];
+let active="Все";
+
 const tabs=document.getElementById("tabs");
 const grid=document.getElementById("menuGrid");
 const search=document.getElementById("search");
 const money=n=>n.toLocaleString("ru-RU")+" ₽";
 
 function dishPhoto(category,name){
-  const key=category+"-"+name;
+  const list=photoSets[category]||photoSets["Горячие блюда"];
   let hash=0;
-  for(let i=0;i<key.length;i++)hash=(hash*31+key.charCodeAt(i))>>>0;
-  const query=encodeURIComponent(name+" "+category+" food");
-  return "https://loremflickr.com/160/160/"+query+"?lock="+hash;
+  const key=category+"-"+name;
+  for(let i=0;i<key.length;i++){
+    hash=(hash*31+key.charCodeAt(i))>>>0;
+  }
+  const photo=list[hash%list.length];
+  return "https://images.unsplash.com/"+photo+"?auto=format&fit=crop&w=160&h=160&q=75";
 }
 
+/* Создание кнопок категорий */
 ["Все",...groups.map(g=>g[0])].forEach(name=>{
   const b=document.createElement("button");
   b.className="tab"+(name==="Все"?" active":"");
-  b.type="button";b.textContent=name;
+  b.type="button";
+  b.textContent=name;
   b.onclick=()=>{
     active=name;
-    document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x.textContent===name));
+    document.querySelectorAll(".tab").forEach(x=>{
+      x.classList.toggle("active",x.textContent===name);
+    });
     render();
   };
   tabs.append(b);
 });
 
+/* Отображение меню */
 function render(){
   grid.innerHTML="";
   const q=search.value.trim().toLowerCase();
@@ -483,15 +534,19 @@ function render(){
 
   groups.filter(g=>
     (active==="Все"||g[0]===active)&&
-    (!q||g[0].toLowerCase().includes(q)||g[1].some(x=>x.split("|")[0].toLowerCase().includes(q)))
+    (!q||g[0].toLowerCase().includes(q)||
+    g[1].some(x=>x.split("|")[0].toLowerCase().includes(q)))
   ).forEach(g=>{
     const box=document.createElement("div");
     box.className="category";
+
     const h=document.createElement("h3");
-    h.textContent=g[0];box.append(h);
+    h.textContent=g[0];
+    box.append(h);
 
     g[1].forEach(raw=>{
       const [name,p]=raw.split("|");
+
       if(q&&!name.toLowerCase().includes(q)&&!g[0].toLowerCase().includes(q))return;
       found++;
 
@@ -507,11 +562,14 @@ function render(){
       photo.loading="lazy";
       photo.decoding="async";
       photo.src=dishPhoto(g[0],name);
-      photo.onerror=()=>{photo.style.visibility="hidden"};
+      photo.onerror=()=>{
+        photo.style.display="none";
+      };
 
       const label=document.createElement("span");
       label.className="item-name";
       label.textContent=name;
+
       info.append(photo,label);
 
       const right=document.createElement("span");
@@ -519,14 +577,16 @@ function render(){
       right.append(document.createTextNode(p+" ₽"));
 
       const btn=document.createElement("button");
-      btn.type="button";btn.textContent="+";
+      btn.type="button";
+      btn.textContent="+";
       btn.setAttribute("aria-label","Добавить "+name);
-      btn.onclick=()=>add(name,Number(p));
-      right.append(btn);
+      btn.onclick=()=>add(g[0],name,Number(p));
 
+      right.append(btn);
       row.append(info,right);
       box.append(row);
     });
+
     if(box.children.length>1)grid.append(box);
   });
 
@@ -538,37 +598,76 @@ function render(){
   }
 }
 
-function add(name,price){
-  const x=cart.find(x=>x.name===name);
-  if(x)x.qty++;
-  else cart.push({name,price,qty:1});
+/* Добавление товара. Категория учитывается отдельно */
+function add(category,name,price){
+  const x=cart.find(x=>x.category===category&&x.name===name);
+  if(x){
+    x.qty++;
+  }else{
+    cart.push({category,name,price,qty:1});
+  }
   update();
 }
 
+/* Обновление корзины */
 function update(){
   const count=cart.reduce((s,x)=>s+x.qty,0);
   const total=cart.reduce((s,x)=>s+x.qty*x.price,0);
+
   document.getElementById("cartbar").style.display=count?"flex":"none";
   document.getElementById("cartLabel").textContent="Корзина · "+count+" шт.";
   document.getElementById("cartTotal").textContent=money(total);
 
   const box=document.getElementById("cartItems");
   box.innerHTML="";
+
   if(!cart.length){
     const p=document.createElement("p");
-    p.className="muted";p.textContent="В корзине пока пусто.";box.append(p);
+    p.className="muted";
+    p.textContent="В корзине пока пусто.";
+    box.append(p);
   }
 
   cart.forEach(x=>{
-    const row=document.createElement("div");row.className="cart-row";
-    const label=document.createElement("span");label.textContent=x.name+" × "+x.qty;
-    const price=document.createElement("span");price.textContent=money(x.price*x.qty);
-    const minus=document.createElement("button");minus.type="button";minus.textContent="−";
-    minus.onclick=()=>{x.qty--;if(x.qty<=0)cart=cart.filter(y=>y!==x);update()};
-    const plus=document.createElement("button");plus.type="button";plus.textContent="+";
-    plus.onclick=()=>{x.qty++;update()};
-    row.append(label,price,minus,plus);box.append(row);
+    const row=document.createElement("div");
+    row.className="cart-row";
+
+    const info=document.createElement("div");
+    const label=document.createElement("div");
+    label.textContent=x.name+" × "+x.qty;
+
+    const category=document.createElement("div");
+    category.className="cart-category";
+    category.textContent=x.category;
+
+    info.append(label,category);
+
+    const price=document.createElement("span");
+    price.textContent=money(x.price*x.qty);
+
+    const minus=document.createElement("button");
+    minus.type="button";
+    minus.textContent="−";
+    minus.setAttribute("aria-label","Уменьшить количество");
+    minus.onclick=()=>{
+      x.qty--;
+      if(x.qty<=0)cart=cart.filter(y=>y!==x);
+      update();
+    };
+
+    const plus=document.createElement("button");
+    plus.type="button";
+    plus.textContent="+";
+    plus.setAttribute("aria-label","Увеличить количество");
+    plus.onclick=()=>{
+      x.qty++;
+      update();
+    };
+
+    row.append(info,price,minus,plus);
+    box.append(row);
   });
+
   document.getElementById("sum").textContent="Итого: "+money(total);
 }
 
@@ -576,80 +675,123 @@ function openCart(){
   document.getElementById("modal").style.display="flex";
   document.body.style.overflow="hidden";
 }
+
 function closeCart(){
   document.getElementById("modal").style.display="none";
   document.body.style.overflow="";
 }
+
+/* Отправка заказа */
 function sendOrder(){
   if(!cart.length)return alert("Корзина пуста");
+
   const customer=document.getElementById("customer").value.trim();
   const phone=document.getElementById("phone").value.trim();
   const address=document.getElementById("address").value.trim();
-  if(!customer||!phone||!address)return alert("Заполните имя, телефон и адрес доставки.");
+
+  if(!customer||!phone||!address){
+    return alert("Заполните имя, телефон и адрес доставки.");
+  }
 
   const total=cart.reduce((s,x)=>s+x.qty*x.price,0);
+
   const msg="Здравствуйте! Заказ NUMBER ONE\n"+
-    "Имя: "+customer+"\nТелефон: "+phone+"\nАдрес: "+address+"\n\n"+
-    cart.map(x=>x.name+" × "+x.qty+" = "+money(x.price*x.qty)).join("\n")+
+    "Имя: "+customer+"\n"+
+    "Телефон: "+phone+"\n"+
+    "Адрес: "+address+"\n\n"+
+    cart.map(x=>
+      x.category+" — "+x.name+" × "+x.qty+" = "+money(x.price*x.qty)
+    ).join("\n")+
     "\n\nИтого: "+money(total)+"\n"+
     "Комментарий: "+document.getElementById("comment").value;
 
-  window.open("https://wa.me/79882020887?text="+encodeURIComponent(msg),"_blank");
+  const url="https://wa.me/79882020887?text="+encodeURIComponent(msg);
+  window.open(url,"_blank","noopener");
 }
 
+/* Поиск */
 search.addEventListener("input",render);
 
+/* Отзывы */
 function setReviewStatus(message){
   document.getElementById("reviewStatus").textContent=message;
 }
+
 function showReviews(snapshot){
   const list=document.getElementById("reviewsList");
   list.innerHTML="";
+
   if(snapshot.empty){
     const empty=document.createElement("div");
-    empty.className="empty";empty.textContent="Пока отзывов нет. Будьте первым!";
-    list.append(empty);return;
+    empty.className="empty";
+    empty.textContent="Пока отзывов нет. Будьте первым!";
+    list.append(empty);
+    return;
   }
+
   snapshot.forEach(doc=>{
     const r=doc.data();
-    const card=document.createElement("div");card.className="review";
-    const name=document.createElement("strong");name.textContent=r.name||"Гость";
-    const stars=document.createElement("div");stars.className="review-stars";
+
+    const card=document.createElement("div");
+    card.className="review";
+
+    const name=document.createElement("strong");
+    name.textContent=r.name||"Гость";
+
+    const stars=document.createElement("div");
+    stars.className="review-stars";
+
     const rating=Math.max(0,Math.min(5,Number(r.stars)||0));
     stars.textContent="★".repeat(rating)+"☆".repeat(5-rating);
-    const body=document.createElement("p");body.textContent=r.text||"";
-    card.append(name,stars,body);list.append(card);
+
+    const body=document.createElement("p");
+    body.textContent=r.text||"";
+
+    card.append(name,stars,body);
+    list.append(card);
   });
 }
+
 function listenReviews(){
   if(!firebaseReady){
     setReviewStatus("Не удалось подключиться к Firebase. Проверь настройки.");
     return;
   }
-  db.collection("reviews").orderBy("createdAt","desc").limit(50).onSnapshot(snapshot=>{
-    showReviews(snapshot);
-    setReviewStatus("Отзывы загружены из общей базы.");
-  },error=>{
-    console.error(error);
-    setReviewStatus("Ошибка загрузки отзывов. Проверь Firestore и правила доступа.");
-  });
+
+  db.collection("reviews")
+    .orderBy("createdAt","desc")
+    .limit(50)
+    .onSnapshot(snapshot=>{
+      showReviews(snapshot);
+      setReviewStatus("Отзывы загружены из общей базы.");
+    },error=>{
+      console.error(error);
+      setReviewStatus("Ошибка загрузки отзывов. Проверь Firestore и правила доступа.");
+    });
 }
+
 async function addReview(){
   const button=document.getElementById("reviewButton");
   const name=document.getElementById("reviewName").value.trim();
   const body=document.getElementById("reviewText").value.trim();
   const stars=Number(document.getElementById("reviewStars").value);
+
   if(!name||!body)return alert("Заполните имя и отзыв.");
   if(name.length<2)return alert("Имя должно содержать минимум 2 символа.");
   if(body.length<5)return alert("Отзыв слишком короткий.");
   if(!firebaseReady)return alert("Firebase пока не подключён.");
 
-  button.disabled=true;button.textContent="Отправляем...";
+  button.disabled=true;
+  button.textContent="Отправляем...";
+
   try{
     await db.collection("reviews").add({
-      name:name,text:body,stars:stars,
+      name:name,
+      text:body,
+      stars:stars,
       createdAt:firebase.firestore.FieldValue.serverTimestamp()
     });
+
     document.getElementById("reviewName").value="";
     document.getElementById("reviewText").value="";
     setReviewStatus("Спасибо! Ваш отзыв опубликован.");
@@ -657,10 +799,12 @@ async function addReview(){
     console.error(error);
     alert("Не удалось отправить отзыв. Проверь правила Firestore.");
   }finally{
-    button.disabled=false;button.textContent="Оставить отзыв";
+    button.disabled=false;
+    button.textContent="Оставить отзыв";
   }
 }
 
+/* Запуск сайта */
 render();
 update();
 listenReviews();
