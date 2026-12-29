@@ -1,122 +1,284 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#21150f">
-<title>NUMBER ONE — кафе и доставка</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#17100c">
+<title>NUMBER ONE | Кафе и доставка</title>
 <style>
-:root{--ink:#27170f;--brown:#8b4e27;--cream:#f5e9c8;--paper:#fff8e6;--muted:#806b56;--line:#e4d3ad}
-*{box-sizing:border-box}body{margin:0;background:#171310;color:var(--ink);font-family:Inter,Arial,sans-serif}
-header{background:linear-gradient(120deg,#24150f,#50301d);color:#fff4d8;padding:22px max(18px,calc((100vw - 1120px)/2)) 34px}
-.top{display:flex;align-items:center;justify-content:space-between;gap:12px}.logo{font-weight:950;letter-spacing:4px;font-size:25px;border:2px solid #e8d8ae;border-radius:50%;width:66px;height:66px;display:grid;place-items:center}
-nav{display:flex;gap:18px;flex-wrap:wrap}nav a{color:#f5e9c8;text-decoration:none;font-size:14px}
-.hero{max-width:1120px;margin:26px auto 0;display:grid;grid-template-columns:1.2fr .8fr;gap:25px;align-items:center}
-h1{font-size:clamp(35px,6vw,64px);line-height:1;margin:0 0 14px;letter-spacing:-2px}.hero p{color:#e8d8bd;line-height:1.6;max-width:520px}
-.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}.btn{border:0;border-radius:999px;padding:13px 20px;font-weight:800;cursor:pointer;background:var(--cream);color:#321b10}.btn.alt{background:transparent;color:#fff4d8;border:1px solid #bca47d}
-.hero-card{background:linear-gradient(135deg,#d9c99c,#f7edce);border-radius:24px;padding:24px;min-height:210px;display:flex;flex-direction:column;justify-content:end;box-shadow:0 15px 40px #0005}.hero-card strong{font-size:28px}.hero-card span{margin-top:7px;color:#6b4b32}
-main{max-width:1120px;margin:28px auto;padding:0 18px}.info{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:25px}.info div{background:#2b211b;color:#f5e9c8;padding:15px;border:1px solid #57412f;border-radius:15px}.info b{display:block;margin-bottom:5px}.section-head{display:flex;justify-content:space-between;align-items:end;gap:12px;color:#fff4d8;margin:30px 0 15px}.section-head h2{margin:0;font-size:28px}.search{width:min(320px,100%);border:1px solid #6b5948;border-radius:12px;padding:12px 14px;background:#251c17;color:#fff}
-.tabs{display:flex;gap:8px;overflow:auto;padding:3px 0 12px}.tab{white-space:nowrap;border:1px solid #735438;color:#f5e9c8;background:#2b211b;border-radius:999px;padding:9px 15px;cursor:pointer}.tab.active{background:var(--cream);color:#321b10}
-.menu{background:var(--cream);border-radius:22px;padding:18px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
-.category{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:15px}.category h3{margin:0 0 10px;background:var(--brown);color:#fff1d2;border-radius:8px;padding:8px 10px;font-size:17px}
-.item{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:8px 2px;border-bottom:1px dashed #e6d9bb}.item:last-child{border:0}.item-name{font-weight:650}.item-note{display:block;color:var(--muted);font-size:11px;margin-top:3px}.price{white-space:nowrap;font-weight:850;color:#673819}.add{border:0;background:#eadbb7;color:#5a321b;border-radius:8px;padding:4px 8px;margin-left:5px;cursor:pointer;font-weight:900}
-.cart{position:sticky;bottom:12px;margin:18px 0 0;background:#f7edce;border:1px solid #d5bd8d;border-radius:16px;padding:12px 15px;display:flex;justify-content:space-between;align-items:center;gap:10px;box-shadow:0 8px 30px #0005}.cart small{display:block;color:#78624a}.cart .btn{background:#70401f;color:white}
-footer{color:#d9c8a9;text-align:center;padding:35px 18px;line-height:1.7}
-@media(max-width:700px){.cart{align-items:flex-start;flex-direction:column}.cart-actions{width:100%}.cart-actions .btn{flex:1}.hero{grid-template-columns:1fr}.hero-card{min-height:130px}.info{grid-template-columns:1fr}.menu{grid-template-columns:1fr}.section-head{align-items:stretch;flex-direction:column}.search{width:100%}nav{gap:10px}.top{align-items:flex-start}}
-
-/* Корзина */
-.cart-actions{display:flex;gap:8px;align-items:center}
-.cart .btn.secondary{background:transparent;color:#70401f;border:1px solid #b99a69}
-.cart-float{
- position:fixed;z-index:30;left:14px;right:14px;bottom:14px;
- width:calc(100% - 28px);border:0;border-radius:16px;
- padding:15px 18px;background:#70401f;color:#fff8e6;
- font-size:15px;font-weight:900;box-shadow:0 8px 30px #0008;
- display:flex;justify-content:space-between;cursor:pointer
-}
-.cart-float[hidden],.cart-panel[hidden],.cart-backdrop[hidden]{display:none}
-.cart-panel{
- position:fixed;z-index:40;left:50%;top:50%;
- transform:translate(-50%,-50%);
- width:min(460px,calc(100vw - 24px));max-height:82vh;
- overflow:auto;background:#fff8e6;color:#27170f;border:1px solid #d5bd8d;
- border-radius:20px;padding:18px;box-shadow:0 20px 70px #000b
-}
-.cart-backdrop{position:fixed;z-index:35;inset:0;background:#0009}
-.cart-panel-head{display:flex;justify-content:space-between;align-items:center}
-.cart-panel-head h3{margin:0 0 12px;font-size:22px}
-.close{border:0;border-radius:50%;width:36px;height:36px;font-size:24px;cursor:pointer;background:#eadbb7;color:#4b2b18}
-.cart-line{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px dashed #d8c49b}
-.cart-line small{display:block;color:#806b56;margin-top:3px}
-.cart-controls{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
-.cart-controls button{border:0;border-radius:7px;background:#eadbb7;padding:5px 9px;cursor:pointer;color:#4b2b18;font-weight:800}
-.cart-sum{display:flex;justify-content:space-between;padding:14px 0;font-size:18px}
-.field{display:block;font-weight:700;font-size:13px;margin:10px 0}
-.field input,.field textarea{display:block;width:100%;margin-top:5px;padding:11px;border:1px solid #d8c49b;border-radius:9px;background:white;color:#27170f;font:inherit}
-.send-order{width:100%;margin-top:8px;background:#70401f;color:white}
-body.cart-open{overflow:hidden}
-body{padding-bottom:72px}
-
+:root{--bg:#17100c;--panel:#241912;--gold:#d8ad70;--cream:#fff0d6;--muted:#bba58c}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--cream);font-family:Arial,sans-serif}
+a{color:inherit;text-decoration:none}
+button,input,textarea{font:inherit}
+header{padding:22px max(20px,calc((100% - 1150px)/2));background:linear-gradient(120deg,#21130c,#57351e)}
+nav{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}
+.logo{font-size:25px;font-weight:900;letter-spacing:4px;color:var(--gold)}
+nav a{font-size:14px;color:#f5dfbd;margin-left:14px}
+.hero{min-height:440px;display:grid;grid-template-columns:1.2fr .8fr;align-items:center;gap:30px}
+.hero h1{font-size:clamp(50px,9vw,100px);line-height:.9;margin:0;color:var(--gold)}
+.hero p{font-size:18px;line-height:1.6;color:#ead8bd;max-width:500px}
+.btn{display:inline-block;border:0;border-radius:30px;padding:14px 22px;background:var(--gold);color:#28180e;font-weight:bold;cursor:pointer}
+.btn.dark{background:#382419;color:var(--cream);border:1px solid #765637}
+.hero-image{height:290px;border-radius:25px;background:linear-gradient(#0002,#0008),url('https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=900') center/cover;box-shadow:0 20px 50px #0007}
+main{max-width:1150px;margin:auto;padding:25px 18px}
+h2{font-size:32px;margin:0 0 20px}
+.section{padding:35px 0}
+.info,.features{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.card{background:var(--panel);padding:20px;border:1px solid #493321;border-radius:18px}
+.card b{color:var(--gold)}
+.muted{color:var(--muted);line-height:1.6}
+.search{width:100%;padding:14px;border:1px solid #68482c;background:#211710;color:white;border-radius:12px;margin-bottom:15px}
+.tabs{display:flex;gap:8px;overflow:auto;padding:5px 0 15px}
+.tab{white-space:nowrap;background:#302116;color:var(--cream);border:1px solid #62472d;border-radius:30px;padding:10px 15px;cursor:pointer}
+.tab.active{background:var(--gold);color:#24150c}
+.menu{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.category{background:#f8ecd5;color:#28180e;padding:17px;border-radius:16px}
+.category h3{margin:0 0 12px;color:#8a512b}
+.item{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px dashed #d2bd9c}
+.item:last-child{border:0}
+.item button{border:0;border-radius:8px;background:#dfc59c;padding:6px 11px;cursor:pointer;font-weight:bold}
+.price{font-weight:bold;white-space:nowrap}
+.gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.gallery img{width:100%;height:190px;object-fit:cover;border-radius:16px}
+.promo{background:linear-gradient(120deg,#51301a,#24160f);border:1px solid #80552f;padding:25px;border-radius:20px}
+.reviews{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.review{background:var(--panel);padding:18px;border-radius:15px}
+.review strong{color:var(--gold)}
+input,textarea{padding:12px;border-radius:10px;border:1px solid #68482c;background:#211710;color:white;width:100%;margin:7px 0}
+footer{text-align:center;padding:35px;background:#100b08;color:var(--muted);line-height:1.8}
+.cartbar{position:fixed;bottom:15px;left:15px;right:15px;z-index:5;display:none;justify-content:space-between;align-items:center;padding:15px 20px;background:var(--gold);color:#24150c;border-radius:15px;font-weight:bold;box-shadow:0 5px 30px #0008;cursor:pointer}
+.modal{position:fixed;inset:0;background:#000b;z-index:10;display:none;align-items:center;justify-content:center;padding:15px}
+.modal-box{background:#241912;padding:22px;border-radius:20px;width:min(480px,100%);max-height:90vh;overflow:auto}
+.cart-row{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #57402c}
+.cart-row button{background:#d8ad70;border:0;border-radius:6px;padding:5px 9px}
+@media(max-width:700px){.hero{grid-template-columns:1fr;padding:45px 0}.hero-image{height:210px}.info,.features{grid-template-columns:1fr}.menu{grid-template-columns:1fr}.gallery{grid-template-columns:repeat(2,1fr)}.reviews{grid-template-columns:1fr}nav a{margin-left:5px;font-size:12px}}
 </style>
 </head>
 <body>
-<header id="home">
- <div class="top"><div class="logo">1N</div><nav><a href="#menu">Меню</a><a href="#delivery">Доставка</a><a href="#contacts">Контакты</a></nav></div>
- <div class="hero"><div><h1>NUMBER<br>ONE</h1><p>Кафе, любимые блюда и напитки. Выбирайте в меню и оформляйте заказ удобным способом.</p><div class="actions"><a class="btn" href="#menu">Открыть меню ↓</a><a class="btn alt" href="https://wa.me/79882020887" target="_blank">Заказать в WhatsApp</a></div></div><div class="hero-card"><strong>Вкус начинается здесь.</strong><span>Кофе · роллы · пицца · горячие блюда</span></div></div>
+<header>
+<nav>
+<div class="logo">NUMBER ONE</div>
+<div>
+<a href="#menu">Меню</a>
+<a href="#promos">Акции</a>
+<a href="#gallery">Галерея</a>
+<a href="#reviews">Отзывы</a>
+<a href="#contacts">Контакты</a>
+</div>
+</nav>
+<div class="hero">
+<div>
+<h1>NUMBER<br>ONE</h1>
+<p>Место, где встречаются вкус, уют и хорошее настроение. Кофе, роллы, пицца и любимые блюда.</p>
+<a class="btn" href="#menu">Посмотреть меню</a>
+<a class="btn dark" href="https://wa.me/79882020887">Заказать</a>
+</div>
+<div class="hero-image"></div>
+</div>
 </header>
+
 <main>
- <div class="info" id="delivery"><div><b>☕ Кафе</b>Ежедневно: 10:00–00:00</div><div><b>🛵 Доставка</b>Ежедневно: 11:00–23:00</div><div><b>☎ Заказ</b>8988 202 08 87</div></div>
- <div class="section-head" id="menu"><h2>Наше меню</h2><input class="search" id="search" placeholder="Найти блюдо или напиток…"></div>
- <div class="tabs" id="tabs"></div><div class="menu" id="menuGrid"></div>
- <div class="cart"><div><b id="cartCount">Корзина пуста</b><small id="cartTotal">Добавляйте блюда кнопкой +</small></div><div class="cart-actions"><button class="btn secondary" id="showCart" type="button">Корзина</button><button class="btn" id="order" type="button">Заказать</button></div></div>
- <button class="cart-float" id="floatingCart" type="button" hidden><span id="floatingCartText">Открыть корзину</span><span id="floatingCartTotal">0 ₽</span></button>
- <div class="cart-backdrop" id="cartBackdrop" hidden></div>
- <div class="cart-panel" id="cartPanel" hidden><div class="cart-panel-head"><h3>Ваш заказ</h3><button class="close" id="closeCart" aria-label="Закрыть">×</button></div><div id="cartItems"></div><div class="cart-sum">Итого: <b id="cartSum">0 ₽</b></div><label class="field">Ваше имя<input id="customerName" placeholder="Как к вам обращаться"></label><label class="field">Телефон<input id="customerPhone" type="tel" placeholder="+7 ..."></label><label class="field">Адрес доставки<input id="customerAddress" placeholder="Улица, дом, квартира"></label><label class="field">Комментарий<textarea id="customerComment" rows="2" placeholder="Пожелания к заказу (необязательно)"></textarea></label><button class="btn send-order" id="sendOrder" type="button">Отправить заказ в WhatsApp</button></div>
+<section class="section">
+<div class="info">
+<div class="card"><b>☕ Режим кафе</b><p class="muted">Ежедневно 10:00–00:00</p></div>
+<div class="card"><b>🛵 Доставка</b><p class="muted">Ежедневно 11:00–23:00</p></div>
+<div class="card"><b>☎ Телефон</b><p class="muted">8988 202 08 87</p></div>
+</div>
+</section>
+
+<section class="section" id="promos">
+<h2>Специальные предложения</h2>
+<div class="features">
+<div class="promo"><h3>☕ Кофейное настроение</h3><p class="muted">Начни день с любимого кофе NUMBER ONE.</p></div>
+<div class="promo"><h3>🍕 Вкусная встреча</h3><p class="muted">Собирай друзей и выбирай любимые блюда.</p></div>
+<div class="promo"><h3>🛵 Заказ с доставкой</h3><p class="muted">Выбирай блюда и отправляй заказ нам в WhatsApp.</p></div>
+</div>
+</section>
+
+<section class="section" id="menu">
+<h2>Наше меню</h2>
+<input class="search" id="search" placeholder="🔎 Найти блюдо или напиток">
+<div class="tabs" id="tabs"></div>
+<div class="menu" id="menuGrid"></div>
+</section>
+
+<section class="section" id="gallery">
+<h2>Атмосфера NUMBER ONE</h2>
+<div class="gallery">
+<img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=600" alt="Интерьер кафе">
+<img src="https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=600" alt="Кофе">
+<img src="https://images.unsplash.com/photo-1513104890138-7c749659a591?w=600" alt="Пицца">
+<img src="https://images.unsplash.com/photo-1579871494447-9811cf80d66c?w=600" alt="Роллы">
+<img src="https://images.unsplash.com/photo-1551024506-0bccd828d307?w=600" alt="Десерт">
+<img src="https://images.unsplash.com/photo-1544145945-f90425340c7e?w=600" alt="Напиток">
+</div>
+</section>
+
+<section class="section" id="reviews">
+<h2>Отзывы гостей</h2>
+<p class="muted">Поделитесь впечатлениями о посещении NUMBER ONE.</p>
+<div class="card">
+<input id="reviewName" placeholder="Ваше имя">
+<select id="reviewStars" style="padding:12px;background:#211710;color:white;border-radius:10px">
+<option value="5">★★★★★ Отлично</option>
+<option value="4">★★★★☆ Хорошо</option>
+<option value="3">★★★☆☆ Нормально</option>
+<option value="2">★★☆☆☆ Плохо</option>
+<option value="1">★☆☆☆☆ Очень плохо</option>
+</select>
+<textarea id="reviewText" placeholder="Напишите отзыв..." rows="3"></textarea>
+<button class="btn" onclick="addReview()">Оставить отзыв</button>
+</div>
+<div class="reviews" id="reviewsList" style="margin-top:15px"></div>
+</section>
+
+<section class="section" id="contacts">
+<h2>Контакты</h2>
+<div class="card">
+<p><b>NUMBER ONE</b></p>
+<p class="muted">Коркмаскала</p>
+<p class="muted">Кафе: 10:00–00:00<br>Доставка: 11:00–23:00</p>
+<p>Телефон: <a href="tel:89882020887">8988 202 08 87</a></p>
+<a class="btn" href="https://wa.me/79882020887">Написать в WhatsApp</a>
+</div>
+</section>
 </main>
-<footer id="contacts">NUMBER ONE · Коркмаскала<br>Кафе 10:00–00:00 · Доставка 11:00–23:00<br>Телефон: 8988 202 08 87</footer>
+
+<div class="cartbar" id="cartbar" onclick="openCart()"><span id="cartLabel">Корзина</span><span id="cartTotal">0 ₽</span></div>
+<div class="modal" id="modal" onclick="if(event.target===this)closeCart()">
+<div class="modal-box">
+<h2>Ваша корзина</h2>
+<div id="cartItems"></div>
+<h3 id="sum">Итого: 0 ₽</h3>
+<input id="customer" placeholder="Ваше имя">
+<input id="phone" placeholder="Ваш телефон">
+<input id="address" placeholder="Адрес доставки">
+<textarea id="comment" placeholder="Комментарий к заказу"></textarea>
+<button class="btn" onclick="sendOrder()">Отправить заказ в WhatsApp</button>
+<button class="btn dark" onclick="closeCart()">Закрыть</button>
+</div>
+</div>
+
+<footer>
+<b>NUMBER ONE</b><br>
+Коркмаскала · Кафе и доставка<br>
+© NUMBER ONE
+</footer>
+
 <script>
-const groups = [
-["Кофе", [["Эспрессо","150 ₽","S"],["Американо","150 ₽","S"],["Флэт уайт","230 ₽","S"],["Капучино","200 / 235 ₽","S / M"],["Латте","240 ₽","M"],["Латте сгущённая карамель","270 ₽","M"],["Гляссе","230 ₽","S"]]],
-["Раф", [["Раф классический","280 ₽","M"],["Раф урбеч","300 ₽","M"],["Раф фисташковый","300 ₽","M"],["Раф малина-чизкейк","300 ₽","M"],["Раф цветочный","300 ₽","M"]]],
-["Холодный кофе", [["Айс-латте","260 ₽","0,4 л"],["Айс-кофе","280 ₽","0,4 л"],["Айс-кофе (урбеч / молоко / шоколад)","340 ₽","0,4 л"],["Бамбл апельсин","400 ₽","0,4 л"],["Бамбл гранат","530 ₽","0,4 л"],["Вишня-кофе","300 ₽","0,4 л"],["Карамельный аффогато","310 ₽","0,4 л"],["Эспрессо-тоник","290 ₽","0,4 л"]]],
-["Дополнительно к кофе", [["Сироп","40 ₽"],["Альтернативное молоко","80 ₽"]]],
-["Для сладкоежек", [["Какао шоколадный","210 / 245 ₽","S / M"],["Айс какао","270 ₽","M"],["Горячий шоколад","125 / 245 ₽","S / M"]]],
-["Фреши", [["Яблоко","230 ₽"],["Морковь","220 ₽"],["Апельсин","270 ₽"],["Гранат","450 ₽"],["Ананас","430 ₽"],["Яблоко-апельсин","250 ₽"],["Яблоко-морковь","250 ₽"],["Гранат-апельсин","450 ₽"]]],
-["Смузи", [["Манго","335 ₽","0,4 л"],["Пеликан","325 ₽","0,4 л"],["Ягодный","335 ₽","0,4 л"],["Манго-апельсин","335 ₽","0,4 л"],["Пина колада","450 ₽","0,4 л"]]],
-["Соки и напитки", [["Кураговый компот","150 ₽","1 л"],["Натуральный сок","270 ₽","1 л"],["Coca-Cola стекло","160 ₽","0,33 л"]]],
-["Мороженое", [["Сливочное","70 ₽"],["Шоколадное","80 ₽"],["Фисташковое","80 ₽"]]],
-["Лимонады", [["Мохито классический","250 / 400 ₽","0,4 / 1 л"],["Мохито клубничный","260 / 420 ₽","0,4 / 1 л"],["Мохито Blueberry","260 / 420 ₽","0,4 / 1 л"],["Манго-маракуйя","295 / 495 ₽","0,4 / 1 л"],["Голубая лагуна","260 / 420 ₽","0,4 / 1 л"],["Щавелевый","250 / 400 ₽","0,4 / 1 л"],["Тропический","495 ₽","1 л"],["Яблочный лимонад","400 ₽","1 л"],["Щавель-апельсин","290 ₽","0,4 л"],["Щавель-ананас","360 ₽","0,4 л"],["Ягодный","290 ₽","0,4 л"],["Гавайский бриз","295 ₽","0,4 л"],["Малиновый","290 ₽","0,4 л"]]],
-["Коктейли", [["Молочный","275 ₽","0,4 л"],["Клубничный","295 ₽","0,4 л"],["Банановый","295 ₽","0,4 л"],["Шоколадный","310 ₽","0,4 л"],["Клубника-банан","310 ₽","0,4 л"],["Шоколад-банан","310 ₽","0,4 л"],["Черника","310 ₽","0,4 л"],["Черника-банан","310 ₽","0,4 л"],["Орео","295 ₽","0,4 л"],["Бабл-гам","275 ₽","0,4 л"],["Финиковый","310 ₽","0,4 л"]]],
-["Авторские чаи", [["Облепиховый","300 ₽","0,6 л"],["Кумкват-маракуйя","300 ₽","0,6 л"],["Ягодный","300 ₽","0,6 л"],["Малина-роза","300 ₽","0,6 л"],["Марокканский","300 ₽","0,6 л"],["Кумкват-клубника","300 ₽","0,6 л"],["Малина-имбирь","300 ₽","0,6 л"]]],
-["Чай классика", [["Чёрный ассам","200 ₽","1 л"],["Зелёный сенча","200 ₽","1 л"],["Горный травяной","200 ₽","1 л"],["Эрл грей","200 ₽","1 л"],["Жасмин","200 ₽","1 л"],["Молочный улун","200 ₽","1 л"]]],
-["Добавки к чаю", [["Чабрец","30 ₽"],["Гвоздика","30 ₽"],["Бадьян","30 ₽"],["Лимонная нарезка","50 ₽"],["Имбирь","50 ₽"],["Мята","50 ₽"]]],
-["Десерты", [["Венские вафли","450 ₽"],["Варенье","230 ₽"]]],
-["Горячие роллы", [["Цезарь с курицей","310 ₽"],["Цезарь с курицей запечённый","370 ₽"],["Цезарь с креветками","360 ₽"],["Горячий шик","360 ₽"],["Япоша","340 ₽"],["Фламинго","370 ₽"],["Марокко","360 ₽"],["Эксклюзив","360 ₽"],["Креветки в кляре","450 ₽"]]],
-["Холодные роллы", [["Бешеный лосось","360 ₽"],["Филадельфия шик","360 ₽"],["Филадельфия","340 ₽"],["Ойси","400 ₽"],["Калифорния с креветками","360 ₽"],["Калифорния шик","350 ₽"],["Калифорния с лососем","360 ₽"]]],
-["Фаст-фуд", [["Бургер куриный","320 ₽"],["Бургер куриный с сыром","330 ₽"],["Бургер говяжий","330 ₽"],["Бургер говяжий с сыром","340 ₽"],["Твистер","200 ₽"],["Наггетсы с фри","250 ₽"]]],
-["Пасты", [["Болоньезе","420 ₽"],["Феттучини с сёмгой","490 ₽"],["Феттучини с курицей","420 ₽"]]],
-["Пиццы", [["Ойси","480 ₽"],["Грудная","400 ₽"],["Цезарь","420 ₽"],["Маргарита","390 ₽"],["Сырная","400 ₽"],["Сицилийская","420 ₽"],["Жульен","420 ₽"],["Куриная","420 ₽"],["Мясная","440 ₽"],["Ассорти","460 ₽"],["Пепперони","420 ₽"],["Куриная с грибами","420 ₽"],["Хлеб домашний","40 ₽"]]],
-["Салаты", [["Цезарь с курицей","360 ₽"],["Цезарь с креветками","380 ₽"],["Цезарь с сёмгой","380 ₽"],["По-домашнему","200 ₽"],["Греческий","320 ₽"],["Тайский","350 ₽"],["Грузинский «Тбилиси»","420 ₽"],["Мужской идеал","440 ₽"],["Морское дно","440 ₽"],["Поцелуй женщины","440 ₽"],["Боул с креветками","410 ₽"],["Боул с курицей","410 ₽"],["Овощная нарезка","280 ₽"]]],
-["Супы", [["Лагман","280 ₽"],["Куриный","230 ₽"],["Том-ям","470 ₽"],["Мастава","330 ₽"]]],
-["Гарниры", [["Рис","150 ₽"],["Фри","170 ₽"],["По-деревенски","180 ₽"],["Овощи на гриле","180 ₽"]]],
-["Горячие блюда", [["Курица по-арабски","420 ₽"],["Курица по-французски","420 ₽"],["Курица по-фламандски","420 ₽"],["Жаркое из курицы","400 ₽"],["Жаркое из говядины","470 ₽"],["Курзе с мясом","450 ₽"],["Курзе с картошкой","360 ₽"]]],
-["Стейки и гриль", [["Сёмга","900 ₽"],["Ти-бон","1000 ₽"],["Томагавк","1200 ₽"],["Скумбрия на углях","350 ₽"],["Форель на углях","700 ₽"],["Курица на углях","850 ₽"],["Люля на углях","450 ₽"],["Ассорти №1","3900 ₽","Курзе, люля, шашлык, наггетсы, фри, картофель по-деревенски, салат по-домашнему, овощи на углях, зелень"]]],
-["Соусы", [["Тар-тар","80 ₽"],["Аджика","60 ₽"],["Майонез","60 ₽"],["Цезарь","60 ₽"],["Сметана","60 ₽"]]]
+const groups=[
+["Кофе",["Эспрессо|150","Американо|150","Флэт уайт|230","Капучино|200","Латте|240","Латте сгущённая карамель|270","Гляссе|230"]],
+["Раф",["Раф классический|280","Раф урбеч|300","Раф фисташковый|300","Раф малина-чизкейк|300","Раф цветочный|300"]],
+["Холодный кофе",["Айс-латте|260","Айс-кофе|280","Бамбл апельсин|400","Бамбл гранат|530","Вишня-кофе|300","Карамельный аффогато|310","Эспрессо-тоник|290"]],
+["Дополнительно к кофе",["Сироп|40","Альтернативное молоко|80"]],
+["Для сладкоежек",["Какао шоколадный|210","Айс какао|270","Горячий шоколад|245"]],
+["Фреши",["Яблоко|230","Морковь|220","Апельсин|270","Гранат|450","Ананас|430"]],
+["Смузи",["Манго|335","Пеликан|325","Ягодный|335","Манго-апельсин|335","Пина колада|450"]],
+["Соки и напитки",["Кураговый компот|150","Натуральный сок|270","Coca-Cola стекло|160"]],
+["Мороженое",["Сливочное|70","Шоколадное|80","Фисташковое|80"]],
+["Лимонады",["Мохито классический|250","Мохито клубничный|260","Мохито Blueberry|260","Манго-маракуйя|295","Голубая лагуна|260","Щавелевый|250","Тропический|495","Ягодный|290"]],
+["Коктейли",["Молочный|275","Клубничный|295","Банановый|295","Шоколадный|310","Орео|295","Бабл-гам|275"]],
+["Авторские чаи",["Облепиховый|300","Кумкват-маракуйя|300","Ягодный|300","Малина-роза|300","Марокканский|300"]],
+["Чай классика",["Чёрный ассам|200","Зелёный сенча|200","Горный травяной|200","Эрл грей|200","Жасмин|200","Молочный улун|200"]],
+["Добавки к чаю",["Чабрец|30","Гвоздика|30","Бадьян|30","Лимонная нарезка|50","Имбирь|50","Мята|50"]],
+["Десерты",["Венские вафли|450","Варенье|230"]],
+["Горячие роллы",["Цезарь с курицей|310","Цезарь с курицей запечённый|370","Цезарь с креветками|360","Горячий шик|360","Япоша|340","Фламинго|370","Марокко|360","Эксклюзив|360","Креветки в кляре|450"]],
+["Холодные роллы",["Бешеный лосось|360","Филадельфия шик|360","Филадельфия|340","Ойси|400","Калифорния с креветками|360","Калифорния шик|350","Калифорния с лососем|360"]],
+["Фаст-фуд",["Бургер куриный|320","Бургер куриный с сыром|330","Бургер говяжий|330","Бургер говяжий с сыром|340","Твистер|200","Наггетсы с фри|250"]],
+["Пасты",["Болоньезе|420","Феттучини с сёмгой|490","Феттучини с курицей|420"]],
+["Пиццы",["Ойси|480","Грудная|400","Цезарь|420","Маргарита|390","Сырная|400","Сицилийская|420","Жульен|420","Куриная|420","Мясная|440","Ассорти|460","Пепперони|420","Куриная с грибами|420","Хлеб домашний|40"]],
+["Салаты",["Цезарь с курицей|360","Цезарь с креветками|380","Цезарь с сёмгой|380","По-домашнему|200","Греческий|320","Тайский|350","Грузинский Тбилиси|420","Мужской идеал|440","Морское дно|440","Поцелуй женщины|440","Боул с креветками|410","Боул с курицей|410","Овощная нарезка|280"]],
+["Супы",["Лагман|280","Куриный|230","Том-ям|470","Мастава|330"]],
+["Гарниры",["Рис|150","Фри|170","По-деревенски|180","Овощи на гриле|180"]],
+["Горячие блюда",["Курица по-арабски|420","Курица по-французски|420","Курица по-фламандски|420","Жаркое из курицы|400","Жаркое из говядины|470","Курзе с мясом|450","Курзе с картошкой|360"]],
+["Стейки и гриль",["Сёмга|900","Ти-бон|1000","Томагавк|1200","Скумбрия на углях|350","Форель на углях|700","Курица на углях|850","Люля на углях|450","Ассорти №1|3900"]],
+["Соусы",["Тар-тар|80","Аджика|60","Майонез|60","Цезарь|60","Сметана|60"]]
 ];
-const grid=document.getElementById('menuGrid'),tabs=document.getElementById('tabs'),search=document.getElementById('search');
-let active='Все',cart=[];
-try{cart=JSON.parse(localStorage.getItem('numberOneCart')||'[]')}catch(e){cart=[]}
-const all=['Все',...groups.map(g=>g[0])];
-all.forEach(name=>{const b=document.createElement('button');b.className='tab'+(name==='Все'?' active':'');b.textContent=name;b.onclick=()=>{active=name;document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.textContent===name));render()};tabs.append(b)});
-function getVariants(item){const prices=String(item[1]).replace('₽','').trim().split('/').map(s=>Number(s.trim().replace(/\s/g,''))).filter(n=>Number.isFinite(n)&&n>0);const sizes=String(item[2]||'').split('/').map(s=>s.trim());return prices.length>1?prices.map((price,i)=>({price,size:sizes[i]||''})):[{price:prices[0]||0,size:item[2]||''}]}
-function money(n){return Math.round(n).toLocaleString('ru-RU')+' ₽'}
-function saveCart(){localStorage.setItem('numberOneCart',JSON.stringify(cart));updateCart()}
-function addItem(name,category,v){const key=name+'|'+v.size+'|'+v.price;const found=cart.find(x=>x.key===key);if(found)found.qty++;else cart.push({key,name,category,size:v.size,price:v.price,qty:1});saveCart()}
-function render(){grid.innerHTML='';const q=search.value.toLowerCase().trim();groups.filter(g=>(active==='Все'||g[0]===active)&&(!q||g[0].toLowerCase().includes(q)||g[1].some(x=>x[0].toLowerCase().includes(q)))).forEach(g=>{const c=document.createElement('section');c.className='category';const h=document.createElement('h3');h.textContent=g[0];c.append(h);g[1].filter(x=>!q||x[0].toLowerCase().includes(q)||g[0].toLowerCase().includes(q)).forEach(x=>{const row=document.createElement('div');row.className='item';const left=document.createElement('div');const name=document.createElement('span');name.className='item-name';name.textContent=x[0];left.append(name);if(x[2]&&!String(x[2]).includes('/')){const note=document.createElement('span');note.className='item-note';note.textContent=x[2];left.append(note)}const right=document.createElement('div');right.className='price';const variants=getVariants(x);if(variants.length>1){const labels=document.createElement('div');labels.className='variant-label';labels.textContent=variants.map(v=>(v.size?v.size+' ':'')+money(v.price)).join(' / ');right.append(labels);variants.forEach(v=>{const add=document.createElement('button');add.className='add';add.textContent=(v.size||'')+' +';add.onclick=()=>addItem(x[0],g[0],v);right.append(add)})}else{const label=document.createElement('span');label.textContent=money(variants[0].price);right.append(label);const add=document.createElement('button');add.className='add';add.textContent='+';add.onclick=()=>addItem(x[0],g[0],variants[0]);right.append(add)}row.append(left,right);c.append(row)});grid.append(c)})}
-function updateCart(){const count=cart.reduce((s,x)=>s+x.qty,0),total=cart.reduce((s,x)=>s+x.price*x.qty,0);document.getElementById('cartCount').textContent=count?`В корзине: ${count} поз.`:'Корзина пуста';document.getElementById('cartTotal').textContent=count?'Сумма: '+money(total):'Добавляйте блюда кнопкой +';document.getElementById('cartSum').textContent=money(total);const floatBtn=document.getElementById('floatingCart');floatBtn.hidden=count===0;document.getElementById('floatingCartText').textContent='Корзина · '+count+' шт.';document.getElementById('floatingCartTotal').textContent=money(total);const box=document.getElementById('cartItems');box.innerHTML='';if(!cart.length)box.textContent='Пока ничего не добавлено.';cart.forEach(item=>{const line=document.createElement('div');line.className='cart-line';const info=document.createElement('div');const title=document.createElement('b');title.textContent=item.name;info.append(title);const note=document.createElement('small');note.textContent=[item.size,item.category].filter(Boolean).join(' · ');info.append(note);const controls=document.createElement('div');controls.className='cart-controls';const minus=document.createElement('button');minus.textContent='−';minus.onclick=()=>{item.qty--;if(item.qty<=0)cart=cart.filter(x=>x.key!==item.key);saveCart()};const qty=document.createElement('span');qty.textContent=item.qty;const plus=document.createElement('button');plus.textContent='+';plus.onclick=()=>{item.qty++;saveCart()};const price=document.createElement('b');price.textContent=money(item.price*item.qty);controls.append(minus,qty,plus,price);line.append(info,controls);box.append(line)})}
-function openCart(){document.getElementById('cartPanel').hidden=false;document.getElementById('cartBackdrop').hidden=false;document.body.classList.add('cart-open')}
-function closeCart(){document.getElementById('cartPanel').hidden=true;document.getElementById('cartBackdrop').hidden=true;document.body.classList.remove('cart-open')}
-search.addEventListener('input',render);document.getElementById('showCart').onclick=openCart;document.getElementById('floatingCart').onclick=openCart;document.getElementById('closeCart').onclick=closeCart;document.getElementById('cartBackdrop').onclick=closeCart;
-function sendOrder(){if(!cart.length){alert('Сначала добавьте блюда в корзину.');return}const name=document.getElementById('customerName').value.trim(),phone=document.getElementById('customerPhone').value.trim(),address=document.getElementById('customerAddress').value.trim(),comment=document.getElementById('customerComment').value.trim(),total=cart.reduce((s,x)=>s+x.price*x.qty,0);const lines=cart.map(x=>`• ${x.name}${x.size?' ('+x.size+')':''} × ${x.qty} — ${money(x.price*x.qty)}`);const msg=['Здравствуйте! Хочу оформить заказ NUMBER ONE.',name?'Имя: '+name:'',phone?'Телефон: '+phone:'',address?'Адрес: '+address:'','',...lines,'','Итого: '+money(total),comment?'Комментарий: '+comment:''].filter(Boolean).join('\n');window.open('https://wa.me/79882020887?text='+encodeURIComponent(msg),'_blank')}
-document.getElementById('order').onclick=()=>{if(!cart.length){alert('Сначала добавьте блюда в корзину.');return}openCart()};document.getElementById('sendOrder').onclick=sendOrder;render();updateCart();
+let cart=[];
+let active="Все";
+const tabs=document.getElementById("tabs");
+const grid=document.getElementById("menuGrid");
+const search=document.getElementById("search");
+const money=n=>n.toLocaleString("ru-RU")+" ₽";
+["Все",...groups.map(g=>g[0])].forEach(name=>{
+let b=document.createElement("button");
+b.className="tab"+(name==="Все"?" active":"");
+b.textContent=name;
+b.onclick=()=>{active=name;document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x.textContent===name));render()};
+tabs.append(b);
+});
+function render(){
+grid.innerHTML="";
+const q=search.value.toLowerCase();
+groups.filter(g=>(active==="Все"||g[0]===active)&&(!q||g[0].toLowerCase().includes(q)||g[1].some(x=>x.split("|")[0].toLowerCase().includes(q)))).forEach(g=>{
+let box=document.createElement("div");box.className="category";
+let h=document.createElement("h3");h.textContent=g[0];box.append(h);
+g[1].forEach(raw=>{
+let [name,p]=raw.split("|");
+if(q&&!name.toLowerCase().includes(q)&&!g[0].toLowerCase().includes(q))return;
+let row=document.createElement("div");row.className="item";
+let label=document.createElement("span");label.textContent=name;
+let right=document.createElement("span");right.className="price";
+right.textContent=p+" ₽ ";
+let btn=document.createElement("button");btn.textContent="+";
+btn.onclick=()=>add(name,Number(p));
+right.append(btn);row.append(label,right);box.append(row);
+});
+grid.append(box);
+});
+}
+function add(name,price){let x=cart.find(x=>x.name===name);if(x)x.qty++;else cart.push({name,price,qty:1});update()}
+function update(){
+let count=cart.reduce((s,x)=>s+x.qty,0);
+let total=cart.reduce((s,x)=>s+x.qty*x.price,0);
+document.getElementById("cartbar").style.display=count?"flex":"none";
+document.getElementById("cartLabel").textContent="Корзина · "+count+" шт.";
+document.getElementById("cartTotal").textContent=money(total);
+let box=document.getElementById("cartItems");box.innerHTML="";
+cart.forEach(x=>{
+let row=document.createElement("div");row.className="cart-row";
+row.innerHTML="<span>"+x.name+" × "+x.qty+"</span><span>"+money(x.price*x.qty)+"</span>";
+let minus=document.createElement("button");minus.textContent="−";minus.onclick=()=>{x.qty--;if(x.qty<=0)cart=cart.filter(y=>y!==x);update()};
+let plus=document.createElement("button");plus.textContent="+";plus.onclick=()=>{x.qty++;update()};
+row.append(minus,plus);box.append(row);
+});
+document.getElementById("sum").textContent="Итого: "+money(total);
+}
+function openCart(){document.getElementById("modal").style.display="flex"}
+function closeCart(){document.getElementById("modal").style.display="none"}
+function sendOrder(){
+if(!cart.length)return alert("Корзина пуста");
+let total=cart.reduce((s,x)=>s+x.qty*x.price,0);
+let msg="Здравствуйте! Заказ NUMBER ONE\n"+
+"Имя: "+document.getElementById("customer").value+"\n"+
+"Телефон: "+document.getElementById("phone").value+"\n"+
+"Адрес: "+document.getElementById("address").value+"\n\n"+
+cart.map(x=>x.name+" × "+x.qty+" = "+money(x.price*x.qty)).join("\n")+
+"\n\nИтого: "+money(total)+"\n"+
+"Комментарий: "+document.getElementById("comment").value;
+window.open("https://wa.me/79882020887?text="+encodeURIComponent(msg),"_blank");
+}
+search.addEventListener("input",render);
+function addReview(){
+let name=document.getElementById("reviewName").value.trim();
+let body=document.getElementById("reviewText").value.trim();
+let stars=document.getElementById("reviewStars").value;
+if(!name||!body)return alert("Заполните имя и отзыв");
+let reviews=JSON.parse(localStorage.getItem("numberOneReviews")||"[]");
+reviews.unshift({name,body,stars});
+localStorage.setItem("numberOneReviews",JSON.stringify(reviews));
+document.getElementById("reviewName").value="";
+document.getElementById("reviewText").value="";
+showReviews();
+}
+function showReviews(){
+let reviews=JSON.parse(localStorage.getItem("numberOneReviews")||"[]");
+document.getElementById("reviewsList").innerHTML=reviews.map(r=>`<div class="review"><strong>${escapeHTML(r.name)}</strong><p style="color:#d8ad70">${"★".repeat(Number(r.stars))}</p><p>${escapeHTML(r.body)}</p></div>`).join("");
+}
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+render();showReviews();update();
 </script>
-</body></html>
+</body>
+</html>
