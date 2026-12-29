@@ -22,6 +22,40 @@ main{max-width:1120px;margin:28px auto;padding:0 18px}.info{display:grid;grid-te
 .cart{position:sticky;bottom:12px;margin:18px 0 0;background:#f7edce;border:1px solid #d5bd8d;border-radius:16px;padding:12px 15px;display:flex;justify-content:space-between;align-items:center;gap:10px;box-shadow:0 8px 30px #0005}.cart small{display:block;color:#78624a}.cart .btn{background:#70401f;color:white}
 footer{color:#d9c8a9;text-align:center;padding:35px 18px;line-height:1.7}
 @media(max-width:700px){.cart{align-items:flex-start;flex-direction:column}.cart-actions{width:100%}.cart-actions .btn{flex:1}.hero{grid-template-columns:1fr}.hero-card{min-height:130px}.info{grid-template-columns:1fr}.menu{grid-template-columns:1fr}.section-head{align-items:stretch;flex-direction:column}.search{width:100%}nav{gap:10px}.top{align-items:flex-start}}
+
+/* Корзина */
+.cart-actions{display:flex;gap:8px;align-items:center}
+.cart .btn.secondary{background:transparent;color:#70401f;border:1px solid #b99a69}
+.cart-float{
+ position:fixed;z-index:30;left:14px;right:14px;bottom:14px;
+ width:calc(100% - 28px);border:0;border-radius:16px;
+ padding:15px 18px;background:#70401f;color:#fff8e6;
+ font-size:15px;font-weight:900;box-shadow:0 8px 30px #0008;
+ display:flex;justify-content:space-between;cursor:pointer
+}
+.cart-float[hidden],.cart-panel[hidden],.cart-backdrop[hidden]{display:none}
+.cart-panel{
+ position:fixed;z-index:40;left:50%;top:50%;
+ transform:translate(-50%,-50%);
+ width:min(460px,calc(100vw - 24px));max-height:82vh;
+ overflow:auto;background:#fff8e6;color:#27170f;border:1px solid #d5bd8d;
+ border-radius:20px;padding:18px;box-shadow:0 20px 70px #000b
+}
+.cart-backdrop{position:fixed;z-index:35;inset:0;background:#0009}
+.cart-panel-head{display:flex;justify-content:space-between;align-items:center}
+.cart-panel-head h3{margin:0 0 12px;font-size:22px}
+.close{border:0;border-radius:50%;width:36px;height:36px;font-size:24px;cursor:pointer;background:#eadbb7;color:#4b2b18}
+.cart-line{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px dashed #d8c49b}
+.cart-line small{display:block;color:#806b56;margin-top:3px}
+.cart-controls{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.cart-controls button{border:0;border-radius:7px;background:#eadbb7;padding:5px 9px;cursor:pointer;color:#4b2b18;font-weight:800}
+.cart-sum{display:flex;justify-content:space-between;padding:14px 0;font-size:18px}
+.field{display:block;font-weight:700;font-size:13px;margin:10px 0}
+.field input,.field textarea{display:block;width:100%;margin-top:5px;padding:11px;border:1px solid #d8c49b;border-radius:9px;background:white;color:#27170f;font:inherit}
+.send-order{width:100%;margin-top:8px;background:#70401f;color:white}
+body.cart-open{overflow:hidden}
+body{padding-bottom:72px}
+
 </style>
 </head>
 <body>
@@ -34,6 +68,8 @@ footer{color:#d9c8a9;text-align:center;padding:35px 18px;line-height:1.7}
  <div class="section-head" id="menu"><h2>Наше меню</h2><input class="search" id="search" placeholder="Найти блюдо или напиток…"></div>
  <div class="tabs" id="tabs"></div><div class="menu" id="menuGrid"></div>
  <div class="cart"><div><b id="cartCount">Корзина пуста</b><small id="cartTotal">Добавляйте блюда кнопкой +</small></div><div class="cart-actions"><button class="btn secondary" id="showCart" type="button">Корзина</button><button class="btn" id="order" type="button">Заказать</button></div></div>
+ <button class="cart-float" id="floatingCart" type="button" hidden><span id="floatingCartText">Открыть корзину</span><span id="floatingCartTotal">0 ₽</span></button>
+ <div class="cart-backdrop" id="cartBackdrop" hidden></div>
  <div class="cart-panel" id="cartPanel" hidden><div class="cart-panel-head"><h3>Ваш заказ</h3><button class="close" id="closeCart" aria-label="Закрыть">×</button></div><div id="cartItems"></div><div class="cart-sum">Итого: <b id="cartSum">0 ₽</b></div><label class="field">Ваше имя<input id="customerName" placeholder="Как к вам обращаться"></label><label class="field">Телефон<input id="customerPhone" type="tel" placeholder="+7 ..."></label><label class="field">Адрес доставки<input id="customerAddress" placeholder="Улица, дом, квартира"></label><label class="field">Комментарий<textarea id="customerComment" rows="2" placeholder="Пожелания к заказу (необязательно)"></textarea></label><button class="btn send-order" id="sendOrder" type="button">Отправить заказ в WhatsApp</button></div>
 </main>
 <footer id="contacts">NUMBER ONE · Коркмаскала<br>Кафе 10:00–00:00 · Доставка 11:00–23:00<br>Телефон: 8988 202 08 87</footer>
@@ -76,9 +112,11 @@ function money(n){return Math.round(n).toLocaleString('ru-RU')+' ₽'}
 function saveCart(){localStorage.setItem('numberOneCart',JSON.stringify(cart));updateCart()}
 function addItem(name,category,v){const key=name+'|'+v.size+'|'+v.price;const found=cart.find(x=>x.key===key);if(found)found.qty++;else cart.push({key,name,category,size:v.size,price:v.price,qty:1});saveCart()}
 function render(){grid.innerHTML='';const q=search.value.toLowerCase().trim();groups.filter(g=>(active==='Все'||g[0]===active)&&(!q||g[0].toLowerCase().includes(q)||g[1].some(x=>x[0].toLowerCase().includes(q)))).forEach(g=>{const c=document.createElement('section');c.className='category';const h=document.createElement('h3');h.textContent=g[0];c.append(h);g[1].filter(x=>!q||x[0].toLowerCase().includes(q)||g[0].toLowerCase().includes(q)).forEach(x=>{const row=document.createElement('div');row.className='item';const left=document.createElement('div');const name=document.createElement('span');name.className='item-name';name.textContent=x[0];left.append(name);if(x[2]&&!String(x[2]).includes('/')){const note=document.createElement('span');note.className='item-note';note.textContent=x[2];left.append(note)}const right=document.createElement('div');right.className='price';const variants=getVariants(x);if(variants.length>1){const labels=document.createElement('div');labels.className='variant-label';labels.textContent=variants.map(v=>(v.size?v.size+' ':'')+money(v.price)).join(' / ');right.append(labels);variants.forEach(v=>{const add=document.createElement('button');add.className='add';add.textContent=(v.size||'')+' +';add.onclick=()=>addItem(x[0],g[0],v);right.append(add)})}else{const label=document.createElement('span');label.textContent=money(variants[0].price);right.append(label);const add=document.createElement('button');add.className='add';add.textContent='+';add.onclick=()=>addItem(x[0],g[0],variants[0]);right.append(add)}row.append(left,right);c.append(row)});grid.append(c)})}
-function updateCart(){const count=cart.reduce((s,x)=>s+x.qty,0),total=cart.reduce((s,x)=>s+x.price*x.qty,0);document.getElementById('cartCount').textContent=count?`В корзине: ${count} поз.`:'Корзина пуста';document.getElementById('cartTotal').textContent=count?'Сумма: '+money(total):'Добавляйте блюда кнопкой +';document.getElementById('cartSum').textContent=money(total);const box=document.getElementById('cartItems');box.innerHTML='';if(!cart.length)box.textContent='Пока ничего не добавлено.';cart.forEach(item=>{const line=document.createElement('div');line.className='cart-line';const info=document.createElement('div');const title=document.createElement('b');title.textContent=item.name;info.append(title);const note=document.createElement('small');note.textContent=[item.size,item.category].filter(Boolean).join(' · ');info.append(note);const controls=document.createElement('div');controls.className='cart-controls';const minus=document.createElement('button');minus.textContent='−';minus.onclick=()=>{item.qty--;if(item.qty<=0)cart=cart.filter(x=>x.key!==item.key);saveCart()};const qty=document.createElement('span');qty.textContent=item.qty;const plus=document.createElement('button');plus.textContent='+';plus.onclick=()=>{item.qty++;saveCart()};const price=document.createElement('b');price.textContent=money(item.price*item.qty);controls.append(minus,qty,plus,price);line.append(info,controls);box.append(line)})}
-search.addEventListener('input',render);document.getElementById('showCart').onclick=()=>document.getElementById('cartPanel').hidden=false;document.getElementById('closeCart').onclick=()=>document.getElementById('cartPanel').hidden=true;
+function updateCart(){const count=cart.reduce((s,x)=>s+x.qty,0),total=cart.reduce((s,x)=>s+x.price*x.qty,0);document.getElementById('cartCount').textContent=count?`В корзине: ${count} поз.`:'Корзина пуста';document.getElementById('cartTotal').textContent=count?'Сумма: '+money(total):'Добавляйте блюда кнопкой +';document.getElementById('cartSum').textContent=money(total);const floatBtn=document.getElementById('floatingCart');floatBtn.hidden=count===0;document.getElementById('floatingCartText').textContent='Корзина · '+count+' шт.';document.getElementById('floatingCartTotal').textContent=money(total);const box=document.getElementById('cartItems');box.innerHTML='';if(!cart.length)box.textContent='Пока ничего не добавлено.';cart.forEach(item=>{const line=document.createElement('div');line.className='cart-line';const info=document.createElement('div');const title=document.createElement('b');title.textContent=item.name;info.append(title);const note=document.createElement('small');note.textContent=[item.size,item.category].filter(Boolean).join(' · ');info.append(note);const controls=document.createElement('div');controls.className='cart-controls';const minus=document.createElement('button');minus.textContent='−';minus.onclick=()=>{item.qty--;if(item.qty<=0)cart=cart.filter(x=>x.key!==item.key);saveCart()};const qty=document.createElement('span');qty.textContent=item.qty;const plus=document.createElement('button');plus.textContent='+';plus.onclick=()=>{item.qty++;saveCart()};const price=document.createElement('b');price.textContent=money(item.price*item.qty);controls.append(minus,qty,plus,price);line.append(info,controls);box.append(line)})}
+function openCart(){document.getElementById('cartPanel').hidden=false;document.getElementById('cartBackdrop').hidden=false;document.body.classList.add('cart-open')}
+function closeCart(){document.getElementById('cartPanel').hidden=true;document.getElementById('cartBackdrop').hidden=true;document.body.classList.remove('cart-open')}
+search.addEventListener('input',render);document.getElementById('showCart').onclick=openCart;document.getElementById('floatingCart').onclick=openCart;document.getElementById('closeCart').onclick=closeCart;document.getElementById('cartBackdrop').onclick=closeCart;
 function sendOrder(){if(!cart.length){alert('Сначала добавьте блюда в корзину.');return}const name=document.getElementById('customerName').value.trim(),phone=document.getElementById('customerPhone').value.trim(),address=document.getElementById('customerAddress').value.trim(),comment=document.getElementById('customerComment').value.trim(),total=cart.reduce((s,x)=>s+x.price*x.qty,0);const lines=cart.map(x=>`• ${x.name}${x.size?' ('+x.size+')':''} × ${x.qty} — ${money(x.price*x.qty)}`);const msg=['Здравствуйте! Хочу оформить заказ NUMBER ONE.',name?'Имя: '+name:'',phone?'Телефон: '+phone:'',address?'Адрес: '+address:'','',...lines,'','Итого: '+money(total),comment?'Комментарий: '+comment:''].filter(Boolean).join('\n');window.open('https://wa.me/79882020887?text='+encodeURIComponent(msg),'_blank')}
-document.getElementById('order').onclick=()=>{if(!cart.length){alert('Сначала добавьте блюда в корзину.');return}document.getElementById('cartPanel').hidden=false};document.getElementById('sendOrder').onclick=sendOrder;render();updateCart();
+document.getElementById('order').onclick=()=>{if(!cart.length){alert('Сначала добавьте блюда в корзину.');return}openCart()};document.getElementById('sendOrder').onclick=sendOrder;render();updateCart();
 </script>
 </body></html>
