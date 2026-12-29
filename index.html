@@ -42,15 +42,18 @@ h2{font-size:32px;margin:0 0 20px}
 .price{font-weight:bold;white-space:nowrap}
 .promo{background:linear-gradient(120deg,#51301a,#24160f);border:1px solid #80552f;padding:25px;border-radius:20px}
 .reviews{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-.review{background:var(--panel);padding:18px;border-radius:15px}
+.review{background:var(--panel);padding:18px;border-radius:15px;overflow-wrap:anywhere}
 .review strong{color:var(--gold)}
+.review-stars{color:var(--gold);margin:8px 0}
 input,textarea{padding:12px;border-radius:10px;border:1px solid #68482c;background:#211710;color:white;width:100%;margin:7px 0}
+select{padding:12px;background:#211710;color:white;border-radius:10px;margin:7px 0}
 footer{text-align:center;padding:35px;background:#100b08;color:var(--muted);line-height:1.8}
 .cartbar{position:fixed;bottom:15px;left:15px;right:15px;z-index:5;display:none;justify-content:space-between;align-items:center;padding:15px 20px;background:var(--gold);color:#24150c;border-radius:15px;font-weight:bold;box-shadow:0 5px 30px #0008;cursor:pointer}
 .modal{position:fixed;inset:0;background:#000b;z-index:10;display:none;align-items:center;justify-content:center;padding:15px}
 .modal-box{background:#241912;padding:22px;border-radius:20px;width:min(480px,100%);max-height:90vh;overflow:auto}
 .cart-row{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #57402c}
 .cart-row button{background:#d8ad70;border:0;border-radius:6px;padding:5px 9px}
+.status{font-size:13px;color:var(--muted);margin:12px 0}
 @media(max-width:700px){
 .hero{grid-template-columns:1fr;padding:45px 0}
 .hero-image{height:210px}
@@ -73,7 +76,6 @@ nav a{margin-left:5px;font-size:12px}
 <a href="#contacts">Контакты</a>
 </div>
 </nav>
-
 <div class="hero">
 <div>
 <h1>NUMBER<br>ONE</h1>
@@ -86,7 +88,6 @@ nav a{margin-left:5px;font-size:12px}
 </header>
 
 <main>
-
 <section class="section">
 <div class="info">
 <div class="card"><b>☕ Режим кафе</b><p class="muted">Ежедневно 10:00–00:00</p></div>
@@ -115,16 +116,17 @@ nav a{margin-left:5px;font-size:12px}
 <h2>Отзывы гостей</h2>
 <p class="muted">Поделитесь впечатлениями о посещении NUMBER ONE.</p>
 <div class="card">
-<input id="reviewName" placeholder="Ваше имя">
-<select id="reviewStars" style="padding:12px;background:#211710;color:white;border-radius:10px">
+<input id="reviewName" maxlength="30" placeholder="Ваше имя">
+<select id="reviewStars">
 <option value="5">★★★★★ Отлично</option>
 <option value="4">★★★★☆ Хорошо</option>
 <option value="3">★★★☆☆ Нормально</option>
 <option value="2">★★☆☆☆ Плохо</option>
 <option value="1">★☆☆☆☆ Очень плохо</option>
 </select>
-<textarea id="reviewText" placeholder="Напишите отзыв..." rows="3"></textarea>
-<button class="btn" onclick="addReview()">Оставить отзыв</button>
+<textarea id="reviewText" maxlength="1000" placeholder="Напишите отзыв..." rows="3"></textarea>
+<button class="btn" id="reviewButton" onclick="addReview()">Оставить отзыв</button>
+<p class="status" id="reviewStatus">Подключаем отзывы...</p>
 </div>
 <div class="reviews" id="reviewsList" style="margin-top:15px"></div>
 </section>
@@ -139,7 +141,6 @@ nav a{margin-left:5px;font-size:12px}
 <a class="btn" href="https://wa.me/79882020887">Написать в WhatsApp</a>
 </div>
 </section>
-
 </main>
 
 <div class="cartbar" id="cartbar" onclick="openCart()">
@@ -167,7 +168,34 @@ nav a{margin-left:5px;font-size:12px}
 © NUMBER ONE
 </footer>
 
+<!-- Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+
 <script>
+// НАСТРОЙКИ FIREBASE
+const firebaseConfig = {
+  apiKey: "AIzaSyAO6yLmqmWE3q5sBWPhvIncIqbTLZbLA-s",
+  authDomain: "number-one-cafe.firebaseapp.com",
+  projectId: "number-one-cafe",
+  storageBucket: "number-one-cafe.firebasestorage.app",
+  messagingSenderId: "703315257236",
+  appId: "1:703315257236:web:ac6a2ecae2d94876421181",
+  measurementId: "G-860SKEHB23"
+};
+
+let db = null;
+let firebaseReady = false;
+
+try {
+  firebase.initializeApp(firebaseConfig);
+  db = firebase.firestore();
+  firebaseReady = true;
+} catch(error) {
+  console.error("Firebase error:", error);
+}
+
+// МЕНЮ
 const groups=[
 ["Кофе",["Эспрессо|150","Американо|150","Флэт уайт|230","Капучино|200","Латте|240","Латте сгущённая карамель|270","Гляссе|230"]],
 ["Раф",["Раф классический|280","Раф урбеч|300","Раф фисташковый|300","Раф малина-чизкейк|300","Раф цветочный|300"]],
@@ -206,179 +234,214 @@ const search=document.getElementById("search");
 const money=n=>n.toLocaleString("ru-RU")+" ₽";
 
 ["Все",...groups.map(g=>g[0])].forEach(name=>{
-let b=document.createElement("button");
-b.className="tab"+(name==="Все"?" active":"");
-b.textContent=name;
-b.onclick=()=>{
-active=name;
-document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x.textContent===name));
-render();
-};
-tabs.append(b);
+  let b=document.createElement("button");
+  b.className="tab"+(name==="Все"?" active":"");
+  b.textContent=name;
+  b.onclick=()=>{
+    active=name;
+    document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x.textContent===name));
+    render();
+  };
+  tabs.append(b);
 });
 
 function render(){
-grid.innerHTML="";
-const q=search.value.toLowerCase();
+  grid.innerHTML="";
+  const q=search.value.toLowerCase();
 
-groups.filter(g=>
-(active==="Все"||g[0]===active)&&
-(!q||g[0].toLowerCase().includes(q)||g[1].some(x=>x.split("|")[0].toLowerCase().includes(q)))
-).forEach(g=>{
-let box=document.createElement("div");
-box.className="category";
+  groups.filter(g=>
+    (active==="Все"||g[0]===active)&&
+    (!q||g[0].toLowerCase().includes(q)||g[1].some(x=>x.split("|")[0].toLowerCase().includes(q)))
+  ).forEach(g=>{
+    let box=document.createElement("div");
+    box.className="category";
 
-let h=document.createElement("h3");
-h.textContent=g[0];
-box.append(h);
+    let h=document.createElement("h3");
+    h.textContent=g[0];
+    box.append(h);
 
-g[1].forEach(raw=>{
-let [name,p]=raw.split("|");
+    g[1].forEach(raw=>{
+      let [name,p]=raw.split("|");
+      if(q&&!name.toLowerCase().includes(q)&&!g[0].toLowerCase().includes(q))return;
 
-if(q&&!name.toLowerCase().includes(q)&&!g[0].toLowerCase().includes(q))return;
+      let row=document.createElement("div");
+      row.className="item";
 
-let row=document.createElement("div");
-row.className="item";
+      let label=document.createElement("span");
+      label.textContent=name;
 
-let label=document.createElement("span");
-label.textContent=name;
+      let right=document.createElement("span");
+      right.className="price";
+      right.textContent=p+" ₽ ";
 
-let right=document.createElement("span");
-right.className="price";
-right.textContent=p+" ₽ ";
+      let btn=document.createElement("button");
+      btn.textContent="+";
+      btn.onclick=()=>add(name,Number(p));
 
-let btn=document.createElement("button");
-btn.textContent="+";
-btn.onclick=()=>add(name,Number(p));
-
-right.append(btn);
-row.append(label,right);
-box.append(row);
-});
-
-grid.append(box);
-});
+      right.append(btn);
+      row.append(label,right);
+      box.append(row);
+    });
+    grid.append(box);
+  });
 }
 
 function add(name,price){
-let x=cart.find(x=>x.name===name);
-if(x)x.qty++;
-else cart.push({name,price,qty:1});
-update();
+  let x=cart.find(x=>x.name===name);
+  if(x)x.qty++;
+  else cart.push({name,price,qty:1});
+  update();
 }
 
 function update(){
-let count=cart.reduce((s,x)=>s+x.qty,0);
-let total=cart.reduce((s,x)=>s+x.qty*x.price,0);
+  let count=cart.reduce((s,x)=>s+x.qty,0);
+  let total=cart.reduce((s,x)=>s+x.qty*x.price,0);
 
-document.getElementById("cartbar").style.display=count?"flex":"none";
-document.getElementById("cartLabel").textContent="Корзина · "+count+" шт.";
-document.getElementById("cartTotal").textContent=money(total);
+  document.getElementById("cartbar").style.display=count?"flex":"none";
+  document.getElementById("cartLabel").textContent="Корзина · "+count+" шт.";
+  document.getElementById("cartTotal").textContent=money(total);
 
-let box=document.getElementById("cartItems");
-box.innerHTML="";
+  let box=document.getElementById("cartItems");
+  box.innerHTML="";
 
-cart.forEach(x=>{
-let row=document.createElement("div");
-row.className="cart-row";
+  cart.forEach(x=>{
+    let row=document.createElement("div");
+    row.className="cart-row";
 
-let label=document.createElement("span");
-label.textContent=x.name+" × "+x.qty;
+    let label=document.createElement("span");
+    label.textContent=x.name+" × "+x.qty;
 
-let price=document.createElement("span");
-price.textContent=money(x.price*x.qty);
+    let price=document.createElement("span");
+    price.textContent=money(x.price*x.qty);
 
-let minus=document.createElement("button");
-minus.textContent="−";
-minus.onclick=()=>{
-x.qty--;
-if(x.qty<=0)cart=cart.filter(y=>y!==x);
-update();
-};
+    let minus=document.createElement("button");
+    minus.textContent="−";
+    minus.onclick=()=>{
+      x.qty--;
+      if(x.qty<=0)cart=cart.filter(y=>y!==x);
+      update();
+    };
 
-let plus=document.createElement("button");
-plus.textContent="+";
-plus.onclick=()=>{
-x.qty++;
-update();
-};
+    let plus=document.createElement("button");
+    plus.textContent="+";
+    plus.onclick=()=>{x.qty++;update();};
 
-row.append(label,price,minus,plus);
-box.append(row);
-});
+    row.append(label,price,minus,plus);
+    box.append(row);
+  });
 
-document.getElementById("sum").textContent="Итого: "+money(total);
+  document.getElementById("sum").textContent="Итого: "+money(total);
 }
 
-function openCart(){
-document.getElementById("modal").style.display="flex";
-}
-
-function closeCart(){
-document.getElementById("modal").style.display="none";
-}
+function openCart(){document.getElementById("modal").style.display="flex";}
+function closeCart(){document.getElementById("modal").style.display="none";}
 
 function sendOrder(){
-if(!cart.length)return alert("Корзина пуста");
+  if(!cart.length)return alert("Корзина пуста");
 
-let total=cart.reduce((s,x)=>s+x.qty*x.price,0);
+  let total=cart.reduce((s,x)=>s+x.qty*x.price,0);
+  let msg="Здравствуйте! Заказ NUMBER ONE\n"+
+    "Имя: "+document.getElementById("customer").value+"\n"+
+    "Телефон: "+document.getElementById("phone").value+"\n"+
+    "Адрес: "+document.getElementById("address").value+"\n\n"+
+    cart.map(x=>x.name+" × "+x.qty+" = "+money(x.price*x.qty)).join("\n")+
+    "\n\nИтого: "+money(total)+"\n"+
+    "Комментарий: "+document.getElementById("comment").value;
 
-let msg="Здравствуйте! Заказ NUMBER ONE\n"+
-"Имя: "+document.getElementById("customer").value+"\n"+
-"Телефон: "+document.getElementById("phone").value+"\n"+
-"Адрес: "+document.getElementById("address").value+"\n\n"+
-cart.map(x=>x.name+" × "+x.qty+" = "+money(x.price*x.qty)).join("\n")+
-"\n\nИтого: "+money(total)+"\n"+
-"Комментарий: "+document.getElementById("comment").value;
-
-window.open("https://wa.me/79882020887?text="+encodeURIComponent(msg),"_blank");
+  window.open("https://wa.me/79882020887?text="+encodeURIComponent(msg),"_blank");
 }
 
 search.addEventListener("input",render);
 
-function addReview(){
-let name=document.getElementById("reviewName").value.trim();
-let body=document.getElementById("reviewText").value.trim();
-let stars=document.getElementById("reviewStars").value;
-
-if(!name||!body)return alert("Заполните имя и отзыв");
-
-let reviews=JSON.parse(localStorage.getItem("numberOneReviews")||"[]");
-reviews.unshift({name,body,stars});
-
-localStorage.setItem("numberOneReviews",JSON.stringify(reviews));
-
-document.getElementById("reviewName").value="";
-document.getElementById("reviewText").value="";
-
-showReviews();
+// ОБЩИЕ ОТЗЫВЫ FIREBASE
+function setReviewStatus(message){
+  document.getElementById("reviewStatus").textContent=message;
 }
 
-function showReviews(){
-let reviews=JSON.parse(localStorage.getItem("numberOneReviews")||"[]");
+function showReviews(snapshot){
+  const list=document.getElementById("reviewsList");
+  list.innerHTML="";
 
-document.getElementById("reviewsList").innerHTML=reviews.map(r=>
-`<div class="review">
-<strong>${escapeHTML(r.name)}</strong>
-<p style="color:#d8ad70">${"★".repeat(Number(r.stars))}</p>
-<p>${escapeHTML(r.body)}</p>
-</div>`
-).join("");
+  if(snapshot.empty){
+    list.textContent="Пока отзывов нет. Будьте первым!";
+    return;
+  }
+
+  snapshot.forEach(doc=>{
+    const r=doc.data();
+    const card=document.createElement("div");
+    card.className="review";
+
+    const name=document.createElement("strong");
+    name.textContent=r.name||"Гость";
+
+    const stars=document.createElement("div");
+    stars.className="review-stars";
+    stars.textContent="★".repeat(Number(r.stars)||0)+"☆".repeat(5-(Number(r.stars)||0));
+
+    const body=document.createElement("p");
+    body.textContent=r.text||"";
+
+    card.append(name,stars,body);
+    list.append(card);
+  });
 }
 
-function escapeHTML(s){
-return String(s).replace(/[&<>"']/g,c=>({
-"&":"&amp;",
-"<":"&lt;",
-">":"&gt;",
-'"':"&quot;",
-"'":"&#39;"
-}[c]));
+function listenReviews(){
+  if(!firebaseReady){
+    setReviewStatus("Не удалось подключиться к Firebase. Проверь настройки.");
+    return;
+  }
+
+  db.collection("reviews")
+    .orderBy("createdAt","desc")
+    .limit(50)
+    .onSnapshot(snapshot=>{
+      showReviews(snapshot);
+      setReviewStatus("Отзывы загружены из общей базы.");
+    },error=>{
+      console.error(error);
+      setReviewStatus("Ошибка загрузки отзывов. Проверь Firestore и правила доступа.");
+    });
+}
+
+async function addReview(){
+  const button=document.getElementById("reviewButton");
+  const name=document.getElementById("reviewName").value.trim();
+  const body=document.getElementById("reviewText").value.trim();
+  const stars=Number(document.getElementById("reviewStars").value);
+
+  if(!name||!body)return alert("Заполните имя и отзыв.");
+  if(name.length<2)return alert("Имя должно содержать минимум 2 символа.");
+  if(body.length<5)return alert("Отзыв слишком короткий.");
+  if(!firebaseReady)return alert("Firebase пока не подключён.");
+
+  button.disabled=true;
+  button.textContent="Отправляем...";
+
+  try{
+    await db.collection("reviews").add({
+      name:name,
+      text:body,
+      stars:stars,
+      createdAt:firebase.firestore.FieldValue.serverTimestamp()
+    });
+
+    document.getElementById("reviewName").value="";
+    document.getElementById("reviewText").value="";
+    setReviewStatus("Спасибо! Ваш отзыв опубликован.");
+  }catch(error){
+    console.error(error);
+    alert("Не удалось отправить отзыв. Проверь правила Firestore.");
+  }finally{
+    button.disabled=false;
+    button.textContent="Оставить отзыв";
+  }
 }
 
 render();
-showReviews();
 update();
+listenReviews();
 </script>
 </body>
 </html>
