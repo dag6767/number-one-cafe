@@ -651,8 +651,9 @@ function render(){
       photo.decoding="async";
       photo.src=dishPhoto(g[0],name);
       photo.onerror=()=>{
-        photo.style.display="none";
-      };
+  photo.onerror=null;
+  photo.src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=240&h=240&q=75";
+};
 
       const label=document.createElement("span");
       label.className="item-name";
