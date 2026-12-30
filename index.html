@@ -156,7 +156,12 @@ input:focus,textarea:focus,select:focus,.search:focus{
   padding:10px 16px;font-size:13px;font-weight:700;
 }
 .tab.active{background:var(--gold);color:white;border-color:var(--gold)}
-.menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.menu{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
+  align-items:start;
+} 
 .category{
   min-width:0;background:var(--surface);padding:22px 24px;
   border-radius:var(--radius);border:1px solid var(--line);
