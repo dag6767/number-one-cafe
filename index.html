@@ -163,10 +163,16 @@ input:focus,textarea:focus,select:focus,.search:focus{
   box-shadow:0 8px 24px #3927190c;overflow:hidden;
   animation:rise .3s ease both;
 }
-.category h3{
-  margin:0 0 12px;color:var(--gold-light);
-  font-family:'Playfair Display',Georgia,serif;font-size:23px;
-}
+.category{
+  min-width:0;
+  background:var(--surface);
+  padding:14px 16px;
+  border-radius:var(--radius);
+  border:1px solid var(--line);
+  box-shadow:0 8px 24px #3927190c;
+  overflow:hidden;
+  animation:rise .3s ease both;
+} 
 .item{
   display:flex;justify-content:space-between;align-items:center;
   gap:10px;padding:11px 0;border-bottom:1px solid var(--line);
