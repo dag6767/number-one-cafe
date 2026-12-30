@@ -569,17 +569,6 @@ const grid=document.getElementById("menuGrid");
 const search=document.getElementById("search");
 const money=n=>n.toLocaleString("ru-RU")+" ₽";
 
-function dishPhoto(category,name){
-  const list=photoSets[category]||photoSets["Горячие блюда"];
-  let hash=0;
-  const key=category+"-"+name;
-  for(let i=0;i<key.length;i++){
-    hash=(hash*31+key.charCodeAt(i))>>>0;
-  }
-  const photo=list[hash%list.length];
-  return "https://images.unsplash.com/"+photo+"?auto=format&fit=crop&w=160&h=160&q=75";
-}
-
 /* Создание кнопок категорий */
 ["Все",...groups.map(g=>g[0])].forEach(name=>{
   const b=document.createElement("button");
