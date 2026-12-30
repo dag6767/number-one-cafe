@@ -651,16 +651,23 @@ function render(){
       const info=document.createElement("div");
       info.className="item-info";
 
-      const photo=document.createElement("img");
+            const photo=document.createElement("img");
       photo.className="item-photo";
       photo.alt=name;
       photo.loading="lazy";
       photo.decoding="async";
-      photo.src=dishPhoto(g[0],name);
-      photo.onerror=()=>{
-  photo.onerror=null;
-  photo.src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=240&h=240&q=75";
-};
+
+      const imagePath = dishPhoto(g[0], name);
+
+      photo.onerror = () => {
+        photo.style.display = "none";
+      };
+
+      if (imagePath) {
+        photo.src = imagePath;
+      } else {
+        photo.style.display = "none";
+      }
 
       const label=document.createElement("span");
       label.className="item-name";
