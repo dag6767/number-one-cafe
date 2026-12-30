@@ -584,11 +584,18 @@ const foodPhotos = [
   "photo-1574071318508-1cdbab80d002"
 ];
 
-function dishPhoto(category, name) {
-  const index = photoLock(category, name) % foodPhotos.length;
+const dishImages = {
+  "Кофе": {
+    "Эспрессо": "images/espresso.jpg",
+    "Американо": "images/americano.jpg",
+    "Флэт уайт": "images/flat-white-1.jpg",
+    "Капучино": "images/cappuccino-1.jpg",
+    "Латте": "images/latte-1.jpg"
+  }
+};
 
-  return "https://images.unsplash.com/" + foodPhotos[index] +
-    "?auto=format&fit=crop&w=240&h=240&q=75";
+function dishPhoto(category, name) {
+  return dishImages[category]?.[name] || "";
 }
 let cart=[];
 let active="Все";
