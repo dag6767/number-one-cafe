@@ -415,7 +415,6 @@ footer b{font-size:23px;letter-spacing:4px;color:var(--text)}
 </section>
 
 <section class="section" id="popular">
-<section class="section" id="popular">
   <div class="section-head">
     <div class="eyebrow">Выбор NUMBER ONE</div>
     <h2>Популярное в меню</h2>
@@ -468,9 +467,11 @@ footer b{font-size:23px;letter-spacing:4px;color:var(--text)}
 </section>
 </main>
 
-<div class="cartbar" id="cartbar" onclick="openCart()">
 <a class="whatsapp-float" href="https://wa.me/79882020887" target="_blank" rel="noopener">WhatsApp ↗</a>
-<span id="cartLabel">Корзина</span><span id="cartTotal">0 ₽</span>
+
+<div class="cartbar" id="cartbar" onclick="openCart()">
+  <span id="cartLabel">Корзина</span>
+  <span id="cartTotal">0 ₽</span>
 </div>
 
 <div class="modal" id="modal" onclick="if(event.target===this)closeCart()">
