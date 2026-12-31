@@ -261,7 +261,73 @@ footer b{font-size:23px;letter-spacing:4px;color:var(--text)}
 .cart-total{color:var(--gold-light)}
 .cart-category{font-size:11px;color:var(--muted)}
 @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
-
+.popular-grid{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:16px;
+  margin-top:22px;
+}
+.popular-card{
+  overflow:hidden;
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:16px;
+  transition:transform .25s ease,box-shadow .25s ease;
+}
+.popular-card:hover{
+  transform:translateY(-5px);
+  box-shadow:0 15px 32px #39271925;
+}
+.popular-card img{
+  width:100%;
+  height:175px;
+  object-fit:cover;
+}
+.popular-card-body{padding:15px}
+.popular-card h3{margin:0 0 6px}
+.popular-card-foot{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+  margin-top:12px;
+}
+.popular-card-foot strong{color:var(--gold-light)}
+.popular-card-foot button{
+  border:0;
+  border-radius:9px;
+  background:var(--green);
+  color:white;
+  padding:10px 14px;
+  font-weight:800;
+}
+.whatsapp-float{
+  position:fixed;
+  right:18px;
+  bottom:88px;
+  z-index:6;
+  padding:13px 17px;
+  border-radius:999px;
+  background:#258b57;
+  color:white;
+  font-weight:800;
+  box-shadow:0 8px 24px #173c2b40;
+}
+.section,.card,.promo{
+  animation:fadeUp .55s ease both;
+}
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(14px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@media(max-width:700px){
+  .popular-grid{grid-template-columns:1fr}
+  .popular-card{
+    display:grid;
+    grid-template-columns:112px minmax(0,1fr);
+  }
+  .popular-card img{height:100%;min-height:135px}
+}
 @media(max-width:900px){
   nav{padding:14px 0}
   nav .links{width:100%;justify-content:flex-start}
@@ -393,7 +459,8 @@ footer b{font-size:23px;letter-spacing:4px;color:var(--text)}
 </main>
 
 <div class="cartbar" id="cartbar" onclick="openCart()">
-  <span id="cartLabel">Корзина</span><span id="cartTotal">0 ₽</span>
+<a class="whatsapp-float" href="https://wa.me/79882020887" target="_blank" rel="noopener">WhatsApp ↗</a>
+<span id="cartLabel">Корзина</span><span id="cartTotal">0 ₽</span>
 </div>
 
 <div class="modal" id="modal" onclick="if(event.target===this)closeCart()">
@@ -817,6 +884,46 @@ function dishPhoto(category, name) {
 } 
   
 let cart=[];
+function renderPopular(){
+  const picks=[
+    ["Пиццы","Пепперони",420],
+    ["Холодные роллы","Филадельфия",340],
+    ["Фаст-фуд","Бургер говяжий с сыром",340]
+  ];
+
+  const box=document.getElementById("popularGrid");
+
+  picks.forEach(([category,name,price])=>{
+    const card=document.createElement("article");
+    card.className="popular-card";
+
+    const photo=document.createElement("img");
+    photo.src=dishPhoto(category,name);
+    photo.alt=name;
+    photo.onerror=()=>photo.style.display="none";
+
+    const body=document.createElement("div");
+    body.className="popular-card-body";
+
+    const title=document.createElement("h3");
+    title.textContent=name;
+
+    const foot=document.createElement("div");
+    foot.className="popular-card-foot";
+
+    const cost=document.createElement("strong");
+    cost.textContent=money(price);
+
+    const button=document.createElement("button");
+    button.textContent="В корзину +";
+    button.onclick=()=>add(category,name,price);
+
+    foot.append(cost,button);
+    body.append(title,foot);
+    card.append(photo,body);
+    box.append(card);
+  });
+}
 let active="Все";
 
 const tabs=document.getElementById("tabs");
@@ -1128,6 +1235,7 @@ async function addReview(){
 
 /* Запуск сайта */
 render();
+renderPopular();
 update();
 listenReviews();
 </script>
