@@ -146,9 +146,23 @@ input:focus,textarea:focus,select:focus,.search:focus{
   border-color:var(--gold);box-shadow:0 0 0 3px #b85b4320;
 }
 .tabs{
-  display:flex;gap:8px;max-width:100%;overflow-x:auto;
-  padding:5px 0 18px;scrollbar-width:thin;
+  position:sticky;
+  top:8px;
+  z-index:4;
+  display:flex;
+  gap:8px;
+  max-width:100%;
+  overflow-x:auto;
+  padding:10px 8px;
+  margin:0 0 12px;
+  border:1px solid var(--line);
+  border-radius:14px;
+  background:rgba(245,240,231,.96);
+  backdrop-filter:blur(12px);
+  scrollbar-width:none;
+  box-shadow:0 6px 18px #39271912;
 }
+.tabs::-webkit-scrollbar{display:none}
 .tab{
   flex:0 0 auto;min-height:42px;white-space:nowrap;
   background:var(--surface);color:var(--muted);
